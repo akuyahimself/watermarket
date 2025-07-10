@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
-  get "store/index"
+  root "store#index", as: "root"
+
+  get "about", to: "store#about", as: "about"
+  get "contacts", to: "store#contacts", as: "contacts"
+
+
   resources :products
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
@@ -12,5 +17,4 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
-  # root "posts#index"
 end

@@ -10,20 +10,39 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
   <body>
-    <main class="container mx-auto mt-28 px-5 flex">
+    <header class="fixed top-0 left-0 w-full bg-white z-50" data-controller="menu">
+      <nav class="flex items-center justify-between p-4">
+        <button class="menu-button group" data-action="click->menu#toggle">
+          <div class="w-6 h-0.5 bg-black mb-1 transition-transform duration-200 group-hover:bg-blue-500 group-hover:scale-110"></div>
+          <div class="w-6 h-0.5 bg-black mb-1 transition-transform duration-200 group-hover:bg-blue-500 group-hover:scale-110"></div>
+          <div class="w-6 h-0.5 bg-black transition-transform duration-200 group-hover:bg-blue-500 group-hover:scale-110"></div>
+        </button>
+        <%= image_tag "logo.png", class: "h-10" %>
+      </nav>
+      <div class="fixed top-0 left-0 h-full w-72 bg-white shadow-lg transform -translate-x-full transition-transform duration-300 ease-in-out z-50" data-menu-target="menu">
+        <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-4xl" data-action="click->menu#toggle">
+          ×
+        </button>
+        <ul class="flex flex-col space-y-4 p-4 pt-12">
+          <li><%= link_to "Home", root_path, class: "hover:font-bold" %></li>
+          <li><%= link_to "About Us", about_path, class: "hover:font-bold" %></li>
+          <li><%= link_to "Contacts", contacts_path, class: "hover:font-bold" %></li>
+          <li class="text-sm text-gray-500">Watermarket by Aku, all rights are reserved.</li>
+        </ul>
+      </div>
+      <!-- TODO: ANIMATED GRADIENT-->
+      <div class="h-1 bg-gradient-to-r from-blue-400 via-blue-500 to-blue-600"></div>
+    </header>
+    <main class="container mx-auto pt-20 px-5 flex">
       <%= yield %>
     </main>
   </body>
