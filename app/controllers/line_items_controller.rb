@@ -19,7 +19,7 @@ class LineItemsController < ApplicationController
 
   def create
     product = Product.find(params[:product_id])
-    @line_item = @cart.line_items.build(product: product)
+    @line_item = @cart.add_product(product)
 
     if @line_item.save
       redirect_to root_path, notice: "Product added to cart successfully."
@@ -31,10 +31,20 @@ class LineItemsController < ApplicationController
   def update
     respond_to do |format|
       if @line_item.update(line_item_params)
-        format.html { redirect_to @line_item, notice: "Line item was successfully updated." }
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.replace("cart_#{@line_item.cart.id}", partial: "carts/cart", locals: { cart: @line_item.cart, notice: "Line item quantity updated." })
+          ]
+        end
+        format.html { redirect_to cart_path(@line_item.cart), notice: "Line item quantity updated." }
         format.json { render :show, status: :ok, location: @line_item }
       else
-        format.html { render :edit, status: :unprocessable_entity }
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.replace("cart_#{@line_item.cart.id}", partial: "carts/cart", locals: { cart: @line_item.cart, notice: "Failed to update line item quantity." })
+          ]
+        end
+        format.html { redirect_to cart_path(@line_item.cart), alert: "Failed to update line item quantity." }
         format.json { render json: @line_item.errors, status: :unprocessable_entity }
       end
     end
@@ -48,7 +58,7 @@ class LineItemsController < ApplicationController
     respond_to do |format|
       format.turbo_stream do
         render turbo_stream: [
-          turbo_stream.replace("cart_#{cart.id}", partial: "carts/cart", locals: { cart: cart })
+          turbo_stream.replace("cart_#{cart.id}", partial: "carts/cart", locals: { cart: cart, notice: "Line item was successfully destroyed." })
         ]
       end
       format.html { redirect_to cart_path(cart), status: :see_other, notice: "Line item was successfully destroyed." }
@@ -63,6 +73,6 @@ class LineItemsController < ApplicationController
   end
 
   def line_item_params
-    params.expect(line_item: [ :product_id, :cart_id ])
+    params.expect(line_item: [ :product_id, :cart_id, :quantity ])
   end
 end
