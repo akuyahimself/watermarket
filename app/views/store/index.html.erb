@@ -3,15 +3,18 @@
 <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
   <div class="flex justify-between items-center mb-8">
     <h1 class="font-bold text-3xl text-gray-900">Products</h1>
-    <% cart_count = session[:cart_id] ? Cart.find_by(id: session[:cart_id])&.line_items&.count || 0 : 0 %>
-    <div data-controller="cart-button" data-cart-button-id-value="<%= session[:cart_id] %>" data-cart-button-count-value="<%= cart_count %>">
-      <%= button_to "#", class: "hidden inline-flex items-center px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-full transition-colors duration-200 fixed top-24 right-4 z-50", data: { cart_button_target: "button" } do %>
-        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-        </svg>
-        <span data-cart-button-target="label">Cart</span>
-      <% end %>
-    </div>
+    <% cart_count = session[:cart_id] && Cart.exists?(session[:cart_id]) ? Cart.find(session[:cart_id]).line_items.count : 0 %>
+    <% session.delete(:cart_id) if cart_count.zero? %>
+    <% if session[:cart_id] && cart_count > 0 %>
+      <div data-controller="cart-button" data-cart-button-id-value="<%= session[:cart_id] %>" data-cart-button-count-value="<%= cart_count %>">
+        <%= button_to cart_path(session[:cart_id]), method: :get, class: "hidden inline-flex items-center px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-full transition-colors duration-200 fixed top-24 right-4 z-50", data: { cart_button_target: "button" } do %>
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+          </svg>
+          <span data-cart-button-target="label">Cart</span>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 
   <% cache @products do %>

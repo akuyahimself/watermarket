@@ -5,9 +5,11 @@ export default class extends Controller {
   static values = { id: String, count: Number }
 
   connect() {
-    if (this.idValue) {
+    if (this.idValue && this.countValue > 0) {
       this.buttonTarget.classList.remove("hidden")
       this.labelTarget.textContent = `Cart (${this.countValue})`
+    } else {
+      this.buttonTarget.classList.add("hidden")
     }
   }
 }
