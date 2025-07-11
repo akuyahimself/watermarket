@@ -41,11 +41,17 @@ class LineItemsController < ApplicationController
   end
 
   def destroy
+    cart = @line_item.cart
     @line_item.destroy!
-    session.delete(:cart_id) if Cart.find_by(id: session[:cart_id])&.line_items&.empty?
+    session.delete(:cart_id) if cart.line_items.empty?
 
     respond_to do |format|
-      format.html { redirect_to line_items_path, status: :see_other, notice: "Line item was successfully destroyed." }
+      format.turbo_stream do
+        render turbo_stream: [
+          turbo_stream.replace("cart_#{cart.id}", partial: "carts/cart", locals: { cart: cart })
+        ]
+      end
+      format.html { redirect_to cart_path(cart), status: :see_other, notice: "Line item was successfully destroyed." }
       format.json { head :no_content }
     end
   end
