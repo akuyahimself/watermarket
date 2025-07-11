@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :carts
   root "store#index", as: "root"
 
   get "about", to: "store#about", as: "about"
