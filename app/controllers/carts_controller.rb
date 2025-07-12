@@ -50,6 +50,7 @@ class CartsController < ApplicationController
   # DELETE /carts/1 or /carts/1.json
   def destroy
     @cart.destroy!
+    session.delete(:cart_id)
 
     respond_to do |format|
       format.html { redirect_to carts_path, status: :see_other, notice: "Cart was successfully destroyed." }
@@ -60,7 +61,12 @@ class CartsController < ApplicationController
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_cart
-      @cart = Cart.find(params.expect(:id))
+      @cart = Cart.find_by(id: params.expect(:id))
+      unless @cart
+        session.delete(:cart_id)
+        redirect_to root_path, alert: "Cart not found."
+        nil
+      end
     end
 
     # Only allow a list of trusted parameters through.
