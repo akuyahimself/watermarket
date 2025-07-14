@@ -1,3 +1,4 @@
+<!-- app/views/carts/_cart.html.erb -->
 <div id="<%= dom_id cart %>" class="w-full sm:w-auto my-5 space-y-5">
   <% if notice.present? %>
     <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
@@ -18,14 +19,14 @@
             <tr id="<%= dom_id line_item %>">
               <td class="px-6 py-4 whitespace-nowrap text-gray-900"><%= line_item.product.title %></td>
               <td class="px-6 py-4 whitespace-nowrap">
-  <div class="inline-flex items-center space-x-1">
-    <%= link_to "-", line_item_path(line_item, line_item: { quantity: [line_item.quantity - 1, 1].max }), data: { turbo_method: :patch, turbo_stream: true }, class: "px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-l-md transition-colors" %>
-    <%= form_with model: line_item, url: line_item_path(line_item), method: :patch, data: { turbo_stream: true } do |form| %>
-      <%= form.number_field :quantity, value: line_item.quantity, min: 1, class: "w-14 text-center border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500", onchange: "this.form.requestSubmit()" %>
-    <% end %>
-    <%= link_to "+", line_item_path(line_item, line_item: { quantity: line_item.quantity + 1 }), data: { turbo_method: :patch, turbo_stream: true }, class: "px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-r-md transition-colors" %>
-  </div>
-</td>
+                <div class="inline-flex items-center space-x-1">
+                  <%= link_to "-", line_item_path(line_item, line_item: { quantity: [line_item.quantity - 1, 1].max }), data: { turbo_method: :patch, turbo_stream: true }, class: "px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-l-md transition-colors" %>
+                  <%= form_with model: line_item, url: line_item_path(line_item), method: :patch, data: { turbo_stream: true } do |form| %>
+                    <%= form.number_field :quantity, value: line_item.quantity, min: 1, class: "w-14 text-center border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500", onchange: "this.form.requestSubmit()" %>
+                  <% end %>
+                  <%= link_to "+", line_item_path(line_item, line_item: { quantity: line_item.quantity + 1 }), data: { turbo_method: :patch, turbo_stream: true }, class: "px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-r-md transition-colors" %>
+                </div>
+              </td>
               <td class="px-6 py-4 whitespace-nowrap text-gray-900">$<%= (line_item.product.price * line_item.quantity).round(2) %></td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <%= button_to "🗑️", line_item_path(line_item), method: :delete, class: "text-red-600 hover:text-red-800", form: { data: { turbo_stream: true } } %>
@@ -38,8 +39,8 @@
     <div class="mt-4">
       <p class="text-xl font-bold text-gray-900">Total: $<%= cart.line_items.sum { |li| (li.product.price * li.quantity).round(2) } %></p>
     </div>
-    <div class="mt-4">
-      <%= link_to "Go back to shopping", root_path, class: "px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors" %>
+    <div class="mt-4 flex space-x-4">
+      <%= link_to "Checkout", new_order_path, class: "px-8 py-4 bg-green-600 text-white text-xl font-medium rounded-lg hover:bg-green-700 transform hover:scale-105 transition-all duration-200" %>
     </div>
   <% else %>
     <p class="text-center text-gray-500">Your cart is empty.</p>
