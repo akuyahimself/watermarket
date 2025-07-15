@@ -1,4 +1,4 @@
-<%= form_with model: order, class: "space-y-8 bg-white p-8 rounded-2xl shadow-lg transform transition-all duration-500 ease-in-out", data: { controller: "order-dropdown", "order-dropdown-target": "form", action: "turbo:load->order-dropdown#animate" } do |form| %>
+<%= form_with model: order, id: "order-form", class: "space-y-8 bg-white p-8 rounded-2xl shadow-lg transform transition-all duration-500 ease-in-out", data: { controller: "order-dropdown", "order-dropdown-target": "form", action: "turbo:load->order-dropdown#animate" } do |form| %>
   <% if order.errors.any? %>
     <div class="bg-red-50 p-4 rounded-lg shadow-sm">
       <h2 class="text-red-800 font-semibold text-base"><%= pluralize(order.errors.count, "error") %> prohibited this order from being saved:</h2>
@@ -25,9 +25,9 @@
     <%= form.email_field :email, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if order.errors[:email].any?}" %>
   </div>
 
-  <div data-order-dropdown-target="container">
+  <div>
     <%= form.label :pay_type, class: "block text-base font-semibold text-gray-700" %>
-    <%= form.select :pay_type, Order.pay_types.keys, { prompt: "Select payment method" }, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if order.errors[:pay_type].any?}", data: { action: "focus->order-dropdown#open", "order-dropdown-target": "select" } %>
+    <%= form.select :pay_type, Order.pay_types.keys, { prompt: "Select payment method" }, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if order.errors[:pay_type].any?}" %>
   </div>
 
   <div class="flex justify-end space-x-4">
