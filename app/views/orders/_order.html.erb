@@ -1,7 +1,6 @@
-<div class="bg-white rounded-2xl shadow-lg transform transition-all duration-300 hover:shadow-xl hover:scale-[1.02] hover:ring-2 hover:ring-green-500 cursor-pointer animate-fade-in-up overflow-hidden border border-gray-200" id="<%= dom_id(order) %>">
-  <%= link_to order_path(order), class: "block" do %>
+<div class="bg-white rounded-2xl shadow-lg transform transition-all duration-300 hover:shadow-xl hover:scale-[1.02] hover:ring-2 hover:ring-green-500 cursor-pointer animate-fade-in-up overflow-hidden border border-gray-200 flex flex-col h-[350px]" id="<%= dom_id(order) %>">
+  <%= link_to order_path(order), class: "block flex-grow" do %>
     <div class="p-6">
-      <!-- Header -->
       <div class="flex justify-between items-start mb-4">
         <h2 class="text-xl font-bold text-gray-900">
           Order from <%= order.created_at.strftime(order.created_at.year == Time.current.year ? "%d.%m" : "%d.%m.%Y") %>
@@ -11,25 +10,23 @@
         </span>
       </div>
 
-      <!-- Address -->
       <div class="mb-4">
-        <p class="text-sm text-gray-600">
-          <span class="font-medium">Address:</span> <%= order.address %>
+        <p class="text-sm text-gray-600" title="<%= order.address %>">
+          <span class="font-medium">Address:</span> <%= truncate(order.address, length: 45) %>
         </p>
       </div>
 
-      <!-- Items -->
       <div class="mb-6">
         <ul class="text-sm text-gray-600 space-y-1">
           <% order.line_items.first(3).each do |item| %>
             <li class="flex justify-between">
-              <span class="truncate pr-2"><%= item.product.title %></span>
+              <span class="truncate pr-2" title="<%= item.product.title %>"><%= item.product.title %></span>
               <span class="text-gray-500 font-medium">×<%= item.quantity %></span>
             </li>
           <% end %>
           <% if order.line_items.count > 3 %>
             <li class="text-green-600 font-medium">
-              <%= link_to "and #{order.line_items.count - 3} more items...", order_path(order), class: "underline" %>
+              and <%= order.line_items.count - 3 %> more items...
             </li>
           <% end %>
         </ul>
@@ -37,7 +34,6 @@
     </div>
   <% end %>
 
-  <!-- Action buttons footer - теперь четко связаны с карточкой -->
   <div class="px-6 py-4 bg-gray-50 border-t border-gray-200">
     <div class="flex justify-end gap-3">
       <%= link_to "Edit", edit_order_path(order), class: "px-6 py-2 bg-green-600 text-white font-semibold text-sm rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm", data: { turbo: false } %>
