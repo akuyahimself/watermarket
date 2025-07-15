@@ -27,6 +27,7 @@ class OrdersController < ApplicationController
 
     respond_to do |format|
       if @order.save
+        @order.line_items.update_all(cart_id: nil)
         Cart.destroy(@cart.id)
         session.delete(:cart_id)
         format.html { redirect_to success_orders_path, notice: "Order was successfully created." }
