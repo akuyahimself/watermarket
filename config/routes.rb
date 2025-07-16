@@ -1,7 +1,12 @@
 Rails.application.routes.draw do
+  get "/orders/success", to: "orders#success", as: :success_orders
+
   resources :orders do
-    get "success", on: :collection
+    member do
+      post :ship
+    end
   end
+
   resources :line_items
   resources :carts
   resources :products

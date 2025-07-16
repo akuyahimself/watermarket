@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_14_143258) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_15_140212) do
   create_table "carts", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -35,6 +35,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_14_143258) do
     t.integer "pay_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "status", default: "pending"
+    t.string "tracking_number"
   end
 
   create_table "products", force: :cascade do |t|

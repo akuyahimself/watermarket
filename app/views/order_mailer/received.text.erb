@@ -1,0 +1,8 @@
+Thank you for your order, <%= @order.name %>!
+
+Here are the details of your order:
+<% @order.line_items.each do |item| %>
+  - <%= item.product.title %> × <%= item.quantity %>
+<% end %>
+
+Total: <%= number_to_currency(@order.line_items.sum { |item| item.product.price * item.quantity }) %>

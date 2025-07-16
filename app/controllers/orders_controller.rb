@@ -2,7 +2,7 @@ class OrdersController < ApplicationController
   include CurrentCart
   before_action :set_cart, only: %i[new create]
   before_action :ensure_cart_isnt_empty, only: %i[new create]
-  before_action :set_order, only: %i[show edit update destroy]
+  before_action :set_order, only: %i[show edit update destroy ship]
 
   def index
     @orders = Order.all
@@ -19,6 +19,7 @@ class OrdersController < ApplicationController
   end
 
   def success
+    @order = Order.find_by(id: session[:last_order_id])
   end
 
   def create
@@ -29,7 +30,9 @@ class OrdersController < ApplicationController
       if @order.save
         @order.line_items.update_all(cart_id: nil)
         Cart.destroy(@cart.id)
+        session[:last_order_id] = @order.id
         session.delete(:cart_id)
+        OrderMailer.received(@order).deliver_later
         format.html { redirect_to success_orders_path, notice: "Order was successfully created." }
         format.turbo_stream { redirect_to success_orders_path, notice: "Order was successfully created." }
         format.json { render :show, status: :created, location: @order }
@@ -58,6 +61,19 @@ class OrdersController < ApplicationController
     respond_to do |format|
       format.html { redirect_to orders_path, status: :see_other, notice: "Order was successfully destroyed." }
       format.json { head :no_content }
+    end
+  end
+
+  def ship
+    respond_to do |format|
+      if @order.update(status: "shipped", tracking_number: "TRACK#{rand(1000..9999)}")
+        OrderMailer.shipped(@order).deliver_later
+        format.html { redirect_to @order, notice: "Order was successfully shipped." }
+        format.json { render :show, status: :ok, location: @order }
+      else
+        format.html { redirect_to @order, alert: "Failed to ship order." }
+        format.json { render json: @order.errors, status: :unprocessable_entity }
+      end
     end
   end
 
