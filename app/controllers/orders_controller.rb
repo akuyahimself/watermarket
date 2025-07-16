@@ -33,6 +33,7 @@ class OrdersController < ApplicationController
         session[:last_order_id] = @order.id
         session.delete(:cart_id)
         OrderMailer.received(@order).deliver_later
+        ChargeOrderJob.perform_later(@order, pay_type_params)
         format.html { redirect_to success_orders_path, notice: "Order was successfully created." }
         format.turbo_stream { redirect_to success_orders_path, notice: "Order was successfully created." }
         format.json { render :show, status: :created, location: @order }
@@ -84,7 +85,11 @@ class OrdersController < ApplicationController
   end
 
   def order_params
-    params.require(:order).permit(:name, :address, :email, :pay_type)
+    params.require(:order).permit(:name, :address, :email, :pay_type, pay_type_params: [ :routing_number, :account_number ])
+  end
+
+  def pay_type_params
+    params[:order]&.fetch(:pay_type_params, {})&.permit(:routing_number, :account_number) || {}
   end
 
   def ensure_cart_isnt_empty

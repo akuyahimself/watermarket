@@ -30,6 +30,17 @@
     <%= form.select :pay_type, Order.pay_types.keys, { prompt: "Select payment method" }, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if order.errors[:pay_type].any?}" %>
   </div>
 
+  <%= form.fields_for :pay_type_params do |pay_type_form| %>
+    <div>
+      <%= pay_type_form.label :routing_number, class: "block text-base font-semibold text-gray-700" %>
+      <%= pay_type_form.text_field :routing_number, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if order.errors[:routing_number].any?}" %>
+    </div>
+    <div>
+      <%= pay_type_form.label :account_number, class: "block text-base font-semibold text-gray-700" %>
+      <%= pay_type_form.text_field :account_number, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if order.errors[:account_number].any?}" %>
+    </div>
+  <% end %>
+
   <div class="flex justify-end space-x-4">
     <%= form.submit "Confirm", class: "px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm" %>
     <%= link_to "Back to orders", orders_path, class: "px-8 py-3 bg-gray-100 text-gray-700 font-semibold text-lg rounded-lg hover:bg-gray-200 transition-colors duration-200 shadow-sm" %>
