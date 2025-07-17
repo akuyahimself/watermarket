@@ -8,6 +8,7 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button {
   -webkit-appearance: none;
@@ -19,9 +20,48 @@ input[type=number] {
 }
 
 .animate-fade-in-down {
-    animation: fade-in-down 0.6s ease-out;
+  animation: fade-in-down 0.6s ease-out;
 }
-  
+
 .animate-fade-in-up {
-    animation: fade-in-up 0.6s ease-out;
+  animation: fade-in-up 0.6s ease-out;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.gradient-button {
+  background: linear-gradient(90deg, #10B981, #34D399, #10B981);
+  background-size: 200% auto;
+  animation: shimmer 8s linear infinite;
+}
+
+.form-group {
+  position: relative;
+}
+
+.form-group input:focus + .absolute svg {
+  color: #10b981;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.form-group.focused input {
+  border-color: #10b981; /* tailwind's emerald-500 */
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
 }
