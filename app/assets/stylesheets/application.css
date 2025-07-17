@@ -19,6 +19,29 @@ input[type=number] {
   -moz-appearance: textfield;
 }
 
+/* turn off browsers nativr password toggle button */
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-ms-reveal {
+  display: none !important;
+}
+
+.form-group.focused input {
+  border-color: #10b981 !important; /* tailwinds emerald-500 */
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.form-group.focused [data-password-toggle-target="eyeIcon"] {
+  color: #10b981 !important; /* Tailwind's emerald-500 */
+}
+
+/* ensure the toggle button is clickable and styled */
+.password-toggle-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  outline: none;
+}
+
 .animate-fade-in-down {
   animation: fade-in-down 0.6s ease-out;
 }
@@ -32,17 +55,9 @@ input[type=number] {
 }
 
 .gradient-button {
-  background: linear-gradient(90deg, #10B981, #34D399, #10B981);
+  background: linear-gradient(90deg, #10b981, #34d399, #10b981);
   background-size: 200% auto;
   animation: shimmer 8s linear infinite;
-}
-
-.form-group {
-  position: relative;
-}
-
-.form-group input:focus + .absolute svg {
-  color: #10b981;
 }
 
 @keyframes fadeIn {
@@ -59,9 +74,4 @@ input[type=number] {
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
-}
-
-.form-group.focused input {
-  border-color: #10b981; /* tailwind's emerald-500 */
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
 }

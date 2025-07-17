@@ -1,40 +1,7 @@
+// app/javascript/controllers/form_validation_controller.js
 import { Controller } from "@hotwired/stimulus"
 
-// Input Focus Controller
-application.register("input-focus", class extends Controller {
-  static targets = ["input"]
-
-  connect() {
-    this.inputTarget.addEventListener('focus', this.handleFocus.bind(this))
-    this.inputTarget.addEventListener('blur', this.handleBlur.bind(this))
-  }
-
-  handleFocus() {
-    this.element.classList.add('focused')
-  }
-
-  handleBlur() {
-    this.element.classList.remove('focused')
-  }
-})
-
-application.register("password-toggle", class extends Controller {
-  static targets = ["input", "eyeOpen", "eyeClosed"]
-
-  toggle() {
-    if (this.inputTarget.type === "password") {
-      this.inputTarget.type = "text"
-      this.eyeOpenTarget.classList.add('hidden')
-      this.eyeClosedTarget.classList.remove('hidden')
-    } else {
-      this.inputTarget.type = "password"
-      this.eyeOpenTarget.classList.remove('hidden')
-      this.eyeClosedTarget.classList.add('hidden')
-    }
-  }
-})
-
-application.register("form-validation", class extends Controller {
+export default class extends Controller {
   static targets = ["form"]
 
   validate(event) {
@@ -59,6 +26,7 @@ application.register("form-validation", class extends Controller {
         isValid = false
         field.classList.add('border-red-500')
         field.classList.remove('border-gray-200')
+        this.showError(field, `${this.getFieldLabel(field)} is required`)
       } else {
         field.classList.remove('border-red-500')
         field.classList.add('border-gray-200')
@@ -137,8 +105,15 @@ application.register("form-validation", class extends Controller {
     setTimeout(() => {
       notification.classList.add('translate-x-full')
       setTimeout(() => {
-        document.body.removeChild(notification)
+        if (document.body.contains(notification)) {
+          document.body.removeChild(notification)
+        }
       }, 300)
     }, 3000)
   }
-})
+
+  getFieldLabel(field) {
+    const label = this.formTarget.querySelector(`label[for="${field.id}"]`)
+    return label ? label.textContent.trim().replace('*', '') : field.placeholder || field.name || 'This field'
+  }
+}
