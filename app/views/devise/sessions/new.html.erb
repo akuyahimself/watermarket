@@ -1,0 +1,35 @@
+<% content_for :title, "Log In" %>
+
+<div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex justify-center">
+  <div class="w-full max-w-xl">
+    <h1 class="font-bold text-4xl text-gray-900 mb-8 text-center">Log In</h1>
+
+    <%= form_with model: resource, as: :user, url: user_session_path, class: "space-y-8 bg-white p-8 rounded-2xl shadow-lg", local: true do |form| %>
+      <% if resource.errors.any? %>
+        <div class="bg-red-50 p-4 rounded-lg shadow-sm">
+          <h2 class="text-red-800 font-semibold text-base"><%= pluralize(resource.errors.count, "error") %> prevented login:</h2>
+          <ul class="list-disc list-inside text-red-600 text-sm mt-3">
+            <% resource.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div>
+        <%= form.label :email, class: "block text-base font-semibold text-gray-700" %>
+        <%= form.email_field :email, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if resource.errors[:email].any?}" %>
+      </div>
+
+      <div>
+        <%= form.label :password, class: "block text-base font-semibold text-gray-700" %>
+        <%= form.password_field :password, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if resource.errors[:password].any?}" %>
+      </div>
+
+      <div class="flex justify-end space-x-4">
+        <%= form.submit "Log In", class: "px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm" %>
+        <%= link_to "Back", root_path, class: "px-8 py-3 bg-gray-100 text-gray-700 font-semibold text-lg rounded-lg hover:bg-gray-200 transition-colors duration-200 shadow-sm" %>
+      </div>
+    <% end %>
+  </div>
+</div>

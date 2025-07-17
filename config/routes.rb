@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  devise_for :users, controllers: { sessions: "users/sessions" }
+
   get "/orders/success", to: "orders#success", as: :success_orders
 
   resources :orders do
