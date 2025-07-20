@@ -8,4 +8,9 @@ class ApplicationController < ActionController::Base
     devise_parameter_sanitizer.permit(:sign_up, keys: [ :name ])
     devise_parameter_sanitizer.permit(:account_update, keys: [ :name, :address, :phone_number ])
   end
+  def ensure_admin
+    unless current_user&.admin?
+      redirect_to root_path, alert: "Вы не авторизованы для выполнения этого действия."
+    end
+  end
 end
