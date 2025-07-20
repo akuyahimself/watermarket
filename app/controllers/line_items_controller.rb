@@ -21,10 +21,21 @@ class LineItemsController < ApplicationController
     product = Product.find(params[:product_id])
     @line_item = @cart.add_product(product)
 
-    if @line_item.save
-      redirect_to root_path, notice: "Product added to cart successfully."
-    else
-      redirect_to root_path, alert: "Unable to add product to cart."
+    respond_to do |format|
+      if @line_item.save
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.replace("product_#{product.id}_button",
+              partial: "products/add_to_cart_button",
+              locals: { product: product, cart: @cart }),
+            turbo_stream.update("cart_count_container", @cart.line_items.count.to_s),
+            turbo_stream.update("cart_button_visibility", @cart.line_items.count > 0 ? "visible" : "hidden")
+          ]
+        end
+        format.html { redirect_to root_path, notice: "Product added to cart successfully." }
+      else
+        format.html { redirect_to root_path, alert: "Unable to add product to cart." }
+      end
     end
   end
 
