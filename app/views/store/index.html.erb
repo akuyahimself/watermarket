@@ -15,7 +15,9 @@
       ×
     </button>
     <div class="p-4 pt-12 overflow-x-auto">
-      <%= render partial: "carts/cart", locals: { cart: @cart } %>
+      <turbo-frame id="cart_<%= @cart.id %>">
+        <%= render partial: "carts/cart", locals: { cart: @cart } %>
+      </turbo-frame>
     </div>
   </div>
 
@@ -34,9 +36,9 @@
                 <div class="mt-auto">
                   <div class="flex justify-between items-center mb-1">
                     <span class="font-bold text-xl text-gray-900">$<%= product.price %></span>
-                    <div id="product_<%= product.id %>_button">
+                    <turbo-frame id="product_<%= product.id %>_button">
                       <%= render "products/add_to_cart_button", product: product, cart: @cart %>
-                    </div>
+                    </turbo-frame>
                   </div>
                 </div>
               </div>

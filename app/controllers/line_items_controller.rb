@@ -25,18 +25,19 @@ class LineItemsController < ApplicationController
       if @line_item.save
         format.turbo_stream do
           @cart.line_items.reload
-
           render turbo_stream: [
             turbo_stream.replace("product_#{product.id}_button",
               partial: "products/add_to_cart_button",
               locals: { product: product, cart: @cart }),
             turbo_stream.replace("cart_button",
               partial: "shared/cart_button",
-              locals: { cart: @cart })
+              locals: { cart: @cart }),
+            turbo_stream.replace("cart_#{@cart.id}",
+              partial: "carts/cart",
+              locals: { cart: @cart, notice: "Product added to cart successfully." })
           ]
         end
-        format.html { redirect_to root_path, notice: "Product拷
-Product added to cart successfully." }
+        format.html { redirect_to root_path, notice: "Product added to cart successfully." }
       else
         format.html { redirect_to root_path, alert: "Unable to add product to cart." }
       end
@@ -73,6 +74,7 @@ Product added to cart successfully." }
     product = @line_item.product
     cart = @line_item.cart
     @line_item.destroy!
+    cart.line_items.reload # Ensure cart reflects updated state
     session.delete(:cart_id) if cart.line_items.empty?
 
     respond_to do |format|
