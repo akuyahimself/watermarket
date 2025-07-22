@@ -5,15 +5,11 @@
     <h1 class="font-bold text-3xl text-gray-900">Products</h1>
     <% cart_count = @cart.line_items.count %>
     <% session.delete(:cart_id) if cart_count.zero? %>
-    <button id="cart_button" class="inline-flex items-center px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-full transition-colors duration-200 fixed top-24 right-4 z-50 <%= 'hidden' if cart_count == 0 %>" data-action="click->cart#toggle" data-cart-button-visibility-target="button">
-      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-      </svg>
-      <span>Cart (<span id="cart_count_container"><%= cart_count %></span>)</span>
-    </button>
+    <div id="cart_button_container" data-turbo-frame="cart_button">
+      <%= render partial: "shared/cart_button", locals: { cart: @cart } %>
+    </div>
   </div>
 
-  <!-- Cart Sidebar -->
   <div class="fixed top-0 right-0 h-full w-[70%] bg-white shadow-lg transform translate-x-full transition-transform duration-300 ease-in-out z-50" data-cart-target="cart">
     <button class="absolute top-4 left-4 text-gray-500 hover:text-gray-700 text-4xl" data-action="click->cart#toggle">
       ×

@@ -24,15 +24,19 @@ class LineItemsController < ApplicationController
     respond_to do |format|
       if @line_item.save
         format.turbo_stream do
+          @cart.line_items.reload
+
           render turbo_stream: [
             turbo_stream.replace("product_#{product.id}_button",
               partial: "products/add_to_cart_button",
               locals: { product: product, cart: @cart }),
-            turbo_stream.update("cart_count_container", @cart.line_items.count.to_s),
-            turbo_stream.update("cart_button_visibility", @cart.line_items.count > 0 ? "visible" : "hidden")
+            turbo_stream.replace("cart_button",
+              partial: "shared/cart_button",
+              locals: { cart: @cart })
           ]
         end
-        format.html { redirect_to root_path, notice: "Product added to cart successfully." }
+        format.html { redirect_to root_path, notice: "Product拷
+Product added to cart successfully." }
       else
         format.html { redirect_to root_path, alert: "Unable to add product to cart." }
       end
@@ -44,7 +48,9 @@ class LineItemsController < ApplicationController
       if @line_item.update(line_item_params)
         format.turbo_stream do
           render turbo_stream: [
-            turbo_stream.replace("cart_#{@line_item.cart.id}", partial: "carts/cart", locals: { cart: @line_item.cart, notice: "Line item quantity updated." })
+            turbo_stream.replace("cart_#{@line_item.cart.id}",
+              partial: "carts/cart",
+              locals: { cart: @line_item.cart, notice: "Line item quantity updated." })
           ]
         end
         format.html { redirect_to cart_path(@line_item.cart), notice: "Line item quantity updated." }
@@ -52,7 +58,9 @@ class LineItemsController < ApplicationController
       else
         format.turbo_stream do
           render turbo_stream: [
-            turbo_stream.replace("cart_#{@line_item.cart.id}", partial: "carts/cart", locals: { cart: @line_item.cart, notice: "Failed to update line item quantity." })
+            turbo_stream.replace("cart_#{@line_item.cart.id}",
+              partial: "carts/cart",
+              locals: { cart: @line_item.cart, notice: "Failed to update line item quantity." })
           ]
         end
         format.html { redirect_to cart_path(@line_item.cart), alert: "Failed to update line item quantity." }
@@ -62,6 +70,7 @@ class LineItemsController < ApplicationController
   end
 
   def destroy
+    product = @line_item.product
     cart = @line_item.cart
     @line_item.destroy!
     session.delete(:cart_id) if cart.line_items.empty?
@@ -69,7 +78,15 @@ class LineItemsController < ApplicationController
     respond_to do |format|
       format.turbo_stream do
         render turbo_stream: [
-          turbo_stream.replace("cart_#{cart.id}", partial: "carts/cart", locals: { cart: cart, notice: "Line item was successfully destroyed." })
+          turbo_stream.replace("cart_#{cart.id}",
+            partial: "carts/cart",
+            locals: { cart: cart, notice: "Line item was successfully destroyed." }),
+          turbo_stream.replace("cart_button",
+            partial: "shared/cart_button",
+            locals: { cart: cart }),
+          turbo_stream.replace("product_#{product.id}_button",
+            partial: "products/add_to_cart_button",
+            locals: { product: product, cart: cart })
         ]
       end
       format.html { redirect_to cart_path(cart), status: :see_other, notice: "Line item was successfully destroyed." }
