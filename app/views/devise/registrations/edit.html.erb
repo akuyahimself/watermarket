@@ -1,6 +1,6 @@
 <!-- Since there is a lot of code here,
  it will be separated by the comments to make navigation and debugging easier,
- even if I'm not a big fan of that code design -->
+ even if I'm not a big fan of that kind of code design -->
 <div class="justify-center w-full min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 py-12 px-4 sm:px-6 lg:px-8">
   <div class="max-w-2xl mx-auto">
     <!-- Header Section -->
@@ -16,7 +16,7 @@
 
     <!-- Main Form Card -->
     <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden" 
-         data-controller="form-validation">
+         data-controller="form-validation" data-form-validation-context-value="profile">
       
       <!-- Form Header -->
       <div class="bg-gradient-to-r from-emerald-500 to-teal-500 px-8 py-6">
@@ -53,7 +53,7 @@
               <%= f.text_field :name, 
                   autofocus: true, 
                   autocomplete: "name",
-                  required: true,
+                    required: true,
                   data: { input_focus_target: "input", validate_realtime: true },
                   class: "w-full px-4 py-3 border-2 #{resource.errors[:name].any? ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'} rounded-xl bg-gray-50 focus:bg-white focus:outline-none transition-all duration-200 text-gray-900 placeholder-gray-500 pr-12",
                   placeholder: "Enter your full name" %>
@@ -74,7 +74,7 @@
           </div>
 
           <!-- Email Field -->
-          <div class="form-group" data-controller="input-focus">
+          <div     class="form-group" data-controller="input-focus">
             <%= f.label :email, class: "block text-sm font-semibold text-gray-700 mb-2" %>
             <div class="relative">
               <%= f.email_field :email, 
@@ -85,7 +85,7 @@
                   placeholder: "Enter your email address" %>
               <div class="absolute inset-y-0 right-0 flex items-center pr-3">
                 <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
                 </svg>
               </div>
             </div>
@@ -100,16 +100,16 @@
           </div>
 
           <!-- Address Field -->
-          <div class="form-group md:col-span-2" data-controller="input-focus">
-            <%= f.label :address, class: "block text-sm font-semibold text-gray-700 mb-2" %>
+            <div class="form-group md:col-span-2" data-controller="input-focus">
+                <%= f.label :address, class: "block text-sm font-semibold text-gray-700 mb-2" %>
             <div class="relative">
               <%= f.text_field :address, 
                   autocomplete: "street-address",
-                data: { input_focus_target: "input" },
+                  data: { input_focus_target: "input", validate_realtime: true },
                   class: "w-full px-4 py-3 border-2 #{resource.errors[:address].any? ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'} rounded-xl bg-gray-50 focus:bg-white focus:outline-none transition-all duration-200 text-gray-900 placeholder-gray-500 pr-12",
                   placeholder: "Enter your address" %>
               <div class="absolute inset-y-0 right-0 flex items-center pr-3">
-                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 fr24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                 </svg>
@@ -118,8 +118,8 @@
             <% if resource.errors[:address].any? %>
               <p class="mt-2 text-sm text-red-600 flex items-center">
                 <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                </svg>
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+            </svg>
                 <%= resource.errors[:address].join(", ") %>
               </p>
             <% end %>
@@ -140,8 +140,8 @@
                 </svg>
               </div>
             </div>
-            <% if resource.errors[:phone_number].any? %>
-              <p class="mt-2 text-sm text-red-600 flex items-center">
+            <%  if resource.errors[:phone_number].any? %>
+                  <p class="mt-2 text-sm text-red-600 flex items-center">
                 <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
                 </svg>
@@ -161,9 +161,7 @@
           </h3>
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
             <!-- Password Field -->
-
             <div class="form-group" data-controller="input-focus password-toggle">
               <%= f.label :password, class: "block text-sm font-semibold text-gray-700 mb-2" %>
               <div class="relative">
@@ -177,16 +175,16 @@
                         class="absolute inset-y-0 right-0 flex items-center mr-2 text-gray-400 hover:text-emerald-500 hover:scale-110 transition-all duration-200">
                   <svg data-password-toggle-target="eyeIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <g data-password-toggle-target="eyeOpen">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                     </g>
                     <g data-password-toggle-target="eyeClosed" class="hidden">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    </g >
-                </svg>
-                </button >  
+                    </g>
+                  </svg>
+                </button>
               </div>
               <% if resource.errors[:password].any? %>
                 <p class="mt-2 text-sm text-red-600 flex items-center">
@@ -201,7 +199,7 @@
                   <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
                   </svg>
-                      <%= @minimum_password_length %> characters minimum
+                  <%= @minimum_password_length %> characters minimum
                 </p>
               <% end %>
             </div>
@@ -233,7 +231,7 @@
               </div>
               <% if resource.errors[:password_confirmation].any? %>
                 <p class="mt-2 text-sm text-red-600 flex items-center">
-                    <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
                   </svg>
                   <%= resource.errors[:password_confirmation].join(", ") %>
@@ -249,17 +247,17 @@
             <%= f.label :current_password, class: "block text-sm font-semibold text-gray-700 mb-2" %>
             <div class="relative">
               <%= f.password_field :current_password, 
-                    autocomplete: "current-password",
+                  autocomplete: "current-password",
                   required: true,
                   data: { input_focus_target: "input", password_toggle_target: "input", validate_realtime: true },
-                  class: "w-full px-4 py-3 border-2 #{resource.errors[:current_password].any? ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'} rounded-xl bg-gray-50 focus:bg-white focus:outline-none transition-all duration-200 text-gray-900 placeholder-gray-500 pr-12",
+                    class: "w-full px-4 py-3 border-2 #{resource.errors[:current_password].any? ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'} rounded-xl bg-gray-50 focus:bg-white focus:outline-none transition-all duration-200 text-gray-900 placeholder-gray-500 pr-12",
                   placeholder: "Enter your current password to confirm changes" %>
               <button type="button" 
                       data-action="click->password-toggle#toggle"
                       class="absolute inset-y-0 right-0 flex items-center mr-2 text-gray-400 hover:text-emerald-500 hover:scale-110 transition-all duration-200">
                 <svg data-password-toggle-target="eyeIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <g data-password-toggle-target="eyeOpen">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                   </g>
                   <g data-password-toggle-target="eyeClosed" class="hidden">
@@ -286,7 +284,7 @@
           <%= f.submit "Update Profile", 
               data: { action: "click->form-validation#validate" },
               class: "w-full sm:w-auto px-8 py-4 gradient-button text-white font-semibold rounded-xl shadow-lg hover:scale-105 transition-all duration-200" %>
-          <%= link_to "Cancel", :back, 
+          <%= link_to "Go back", :back, 
               class: "w-full sm:w-auto px-8 py-4 bg-gray-200 text-gray-700 font-semibold rounded-xl shadow-lg hover:bg-gray-300 focus:outline-none focus:ring-4 focus:ring-gray-300 transform hover:scale-105 transition-all duration-200 text-center" %>
         </div>
       <% end %>
@@ -297,7 +295,7 @@
       <div class="inline-flex items-center justify-center w-12 h-12 bg-red-100 rounded-full mb-4">
         <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
-      </svg>
+        </svg>
       </div>
       <h3 class="text-xl font-semibold text-red-900 mb-2">Danger Zone</h3>
       <p class="text-red-700 mb-6">Once you delete your account, there is no going back. Please be certain.</p>

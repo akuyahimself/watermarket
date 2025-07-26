@@ -1,45 +1,180 @@
 <% content_for :title, "Sign Up" %>
 
-<div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex justify-center">
+<div class="w-full min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 py-12 px-4 sm:px-6 lg:px-8 flex justify-center">
   <div class="w-full max-w-xl">
-    <h1 class="font-bold text-4xl text-gray-900 mb-8 text-center">Sign Up</h1>
+    <!-- Header Section -->
+    <div class="text-center mb-10">
+      <h1 class="text-5xl font-bold text-gradient-blue-cyan">WATERMARKET</h1>
+      <p class="mt-2 text-lg text-gray-600 animate-fade-in">Create your account</p>
+    </div>
 
-    <%= form_with model: resource, as: :user, url: user_registration_path, class: "space-y-8 bg-white p-8 rounded-2xl shadow-lg", local: true do |form| %>
-      <% if resource.errors.any? %>
-        <div class="bg-red-50 p-4 rounded-lg shadow-sm">
-          <h2 class="text-red-800 font-semibold text-base"><%= pluralize(resource.errors.count, "error") %> prohibited this user from being created:</h2>
-          <ul class="list-disc list-inside text-red-600 text-sm mt-3">
-            <% resource.errors.full_messages.each do |message| %>
-              <li><%= message %></li>
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden" data-controller="form-validation" data-form-validation-context-value="signup">
+      <div class="bg-gradient-to-r from-emerald-500 to-teal-500 px-8 py-6">
+        <h2 class="text-xl font-semibold text-white">Sign Up</h2>
+      </div>
+
+      <%= form_with model: resource, as: :user, url: user_registration_path, local: true, class: "p-8 space-y-6", data: { form_validation_target: "form" } do |form| %>
+        <!-- Error Messages -->
+        <% if resource.errors.any? %>
+          <div class="bg-red-50 border-l-4 border-red-400 rounded-r-lg p-4 mb-6 animate-fade-in" role="alert">
+            <div class="flex items-center">
+              <svg class="w-5 h-5 text-red-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+              </svg>
+              <p class="font-semibold text-red-800"><%= pluralize(resource.errors.count, "error") %> prohibited this user from being created:</p>
+            </div>
+            <ul class="list-disc list-inside mt-2 text-red-700">
+              <% resource.errors.full_messages.each do |message| %>
+                <li class="text-sm"><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <!-- Form Fields -->
+        <div class="space-y-6">
+          <!-- Name Field -->
+          <div class="form-group" data-controller="input-focus">
+            <%= form.label :name, class: "block text-sm font-semibold text-gray-700 mb-2" %>
+            <div class="relative">
+              <%= form.text_field :name, 
+                  autocomplete: "name", 
+                  required: true, 
+                  data: { input_focus_target: "input", validate_realtime: true }, 
+                  class: "w-full px-4 py-3 border-2 #{resource.errors[:name].any? ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'} rounded-xl bg-gray-50 focus:bg-white focus:outline-none transition-all duration-200 text-gray-900 placeholder-gray-500 pr-12", 
+                  placeholder: "Enter your full name" %>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+              </div>
+            </div>
+            <% if resource.errors[:name].any? %>
+              <p class="mt-2 text-sm text-red-600 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                </svg>
+                <%= resource.errors[:name].join(", ") %>
+              </p>
             <% end %>
-          </ul>
+          </div>
+
+          <!-- Email Field -->
+          <div class="form-group" data-controller="input-focus">
+            <%= form.label :email, class: "block text-sm font-semibold text-gray-700 mb-2" %>
+            <div class="relative">
+              <%= form.email_field :email, 
+                  autocomplete: "email", 
+                  required: true, 
+                  data: { input_focus_target: "input", validate_realtime: true }, 
+                  class: "w-full px-4 py-3 border-2 #{resource.errors[:email].any? ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'} rounded-xl bg-gray-50 focus:bg-white focus:outline-none transition-all duration-200 text-gray-900 placeholder-gray-500 pr-12", 
+                  placeholder: "Enter your email address" %>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
+                </svg>
+              </div>
+            </div>
+            <% if resource.errors[:email].any? %>
+              <p class="mt-2 text-sm text-red-600 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                </svg>
+                <%= resource.errors[:email].join(", ") %>
+              </p>
+            <% end %>
+          </div>
+
+          <!-- Password Field -->
+          <div class="form-group" data-controller="input-focus password-toggle">
+            <%= form.label :password, class: "block text-sm font-semibold text-gray-700 mb-2" %>
+            <div class="relative">
+              <%= form.password_field :password, 
+                  autocomplete: "new-password", 
+                  required: true, 
+                  data: { input_focus_target: "input", password_toggle_target: "input", validate_realtime: true }, 
+                  class: "w-full px-4 py-3 border-2 #{resource.errors[:password].any? ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'} rounded-xl bg-gray-50 focus:bg-white focus:outline-none transition-all duration-200 text-gray-900 placeholder-gray-500 pr-12", 
+                  placeholder: "Enter your password" %>
+              <button type="button" 
+                      data-action= "click->password-toggle#toggle"
+                      class="absolute inset-y-0 right-0 flex items-center mr-2 text-gray-400 hover:text-emerald-500 hover:scale-110 transition-all duration-200 password-toggle-button">
+                <svg data-password-toggle-target="eyeIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <g data-password-toggle-target="eyeOpen">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </g>
+                  <g data-password-toggle-target="eyeClosed" class="hidden">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  </g>
+                </svg>
+              </button>
+            </div>
+            <% if resource.errors[:password].any? %>
+              <p class="mt-2 text-sm text-red-600 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                </svg>
+                <%= resource.errors[:password].join(", ") %>
+              </p>
+            <% end %>
+            <% if @minimum_password_length %>
+              <p class="mt-2 text-sm text-gray-500 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                </svg>
+                <%= @minimum_password_length %> characters minimum
+              </p>
+            <% end %>
+          </div>
+
+          <!-- Password Confirmation Field -->
+          <div class="form-group" data-controller="input-focus password-toggle">
+            <%= form.label :password_confirmation, "Confirm Password", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+            <div class="relative">
+              <%= form.password_field :password_confirmation, 
+                  autocomplete: "new-password", 
+                  required: true, 
+                  data: { input_focus_target: "input", password_toggle_target: "input", validate_realtime: true }, 
+                  class: "w-full px-4 py-3 border-2 #{resource.errors[:password_confirmation].any? ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'} rounded-xl bg-gray-50 focus:bg-white focus:outline-none transition-all duration-200 text-gray-900 placeholder-gray-500 pr-12", 
+                  placeholder: "Confirm your password" %>
+              <button type="button" 
+                      data-action= "click->password-toggle#toggle"
+                      class="absolute inset-y-0 right-0 flex items-center mr-2 text-gray-400 hover:text-emerald-500 hover:scale-110 transition-all duration-200 password-toggle-button">
+                <svg data-password-toggle-target="eyeIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <g data-password-toggle-target="eyeOpen">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </g>
+                  <g data-password-toggle-target="eyeClosed" class="hidden">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  </g>
+                </svg>
+              </button>
+            </div>
+            <% if resource.errors[:password_confirmation].any? %>
+              <p class="mt-2 text-sm text-red-600 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                </svg>
+                <%= resource.errors[:password_confirmation].join(", ") %>
+              </p>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-end space-x-4 pt-6">
+          <%= form.submit "Sign Up", 
+              data: { action: "click->form-validation#validate" }, 
+              class: "px-8 py-3 gradient-button text-white font-semibold rounded-xl shadow-lg hover:scale-105 transition-all duration-200" %>
+          <%= link_to "Back", root_path, 
+              class: "px-8 py-3 bg-gray-200 text-gray-700 font-semibold rounded-xl shadow-lg hover:bg-gray-300 focus:outline-none focus:ring-4 focus:ring-gray-300 transform hover:scale-105 transition-all duration-200" %>
         </div>
       <% end %>
-
-      <div>
-        <%= form.label :name, class: "block text-base font-semibold text-gray-700" %>
-        <%= form.text_field :name, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if resource.errors[:name].any?}" %>
-      </div>
-
-      <div>
-        <%= form.label :email, class: "block text-base font-semibold text-gray-700" %>
-        <%= form.email_field :email, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if resource.errors[:email].any?}" %>
-      </div>
-
-      <div>
-        <%= form.label :password, class: "block text-base font-semibold text-gray-700" %>
-        <%= form.password_field :password, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if resource.errors[:password].any?}" %>
-      </div>
-
-      <div>
-        <%= form.label :password_confirmation, class: "block text-base font-semibold text-gray-700" %>
-        <%= form.password_field :password_confirmation, class: "mt-2 block w-full rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-lg py-4 px-5 #{"border-red-400 focus:ring-red-500" if resource.errors[:password_confirmation].any?}" %>
-      </div>
-
-      <div class="flex justify-end space-x-4">
-        <%= form.submit "Sign Up", class: "px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm" %>
-        <%= link_to "Back", root_path, class: "px-8 py-3 bg-gray-100 text-gray-700 font-semibold text-lg rounded-lg hover:bg-gray-200 transition-colors duration-200 shadow-sm" %>
-      </div>
-    <% end %>
+    </div>
   </div>
 </div>

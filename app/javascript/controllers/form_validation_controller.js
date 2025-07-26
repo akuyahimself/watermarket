@@ -1,32 +1,58 @@
-// app/javascript/controllers/form_validation_controller.js
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["form"]
+  static values = { context: String }
+
+  connect() {
+    if (this.contextValue === "signup" || this.contextValue === "login") {
+      if (performance.navigation.type === 1) { // Manual reload (F5 or browser refresh)
+        sessionStorage.removeItem(`formErrors_${this.contextValue}`)
+        sessionStorage.removeItem(`submissionTime_${this.contextValue}`)
+      }
+      this.restoreErrors()
+    }
+  }
+
+  disconnect() {
+    if (this.contextValue === "signup" || this.contextValue === "login") {
+      sessionStorage.removeItem(`formErrors_${this.contextValue}`)
+      sessionStorage.removeItem(`submissionTime_${this.contextValue}`)
+    }
+  }
 
   validate(event) {
+    event.preventDefault()
     const form = this.formTarget
     const submitButton = event.target
+    const isProfileContext = this.contextValue === "profile"
 
-    submitButton.disabled = true
-    submitButton.innerHTML = `
-      <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" fill="none" viewBox="0 0 24 24">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-      </svg>
-      Updating...
-    `
+    // clear previous errors
+    form.querySelectorAll('.error-message').forEach(error => error.remove())
 
-    // Validate required fields
+    if (isProfileContext) {
+      submitButton.disabled = true
+      submitButton.innerHTML = `
+        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        Updating...
+      `
+    }
+
     let isValid = true
     const requiredFields = form.querySelectorAll('[required]')
+    const errors = []
 
     requiredFields.forEach(field => {
       if (!field.value.trim()) {
         isValid = false
         field.classList.add('border-red-500')
         field.classList.remove('border-gray-200')
-        this.showError(field, `${this.getFieldLabel(field)} is required`)
+        const errorMessage = `${this.getFieldLabel(field)} is required`
+        this.showError(field, errorMessage)
+        errors.push({ field: field.name, message: errorMessage })
       } else {
         field.classList.remove('border-red-500')
         field.classList.add('border-gray-200')
@@ -39,26 +65,90 @@ export default class extends Controller {
       if (!emailRegex.test(emailField.value)) {
         isValid = false
         emailField.classList.add('border-red-500')
-        this.showError(emailField, 'Please enter a valid email address')
+        const errorMessage = 'Please enter a valid email address'
+        this.showError(emailField, errorMessage)
+        errors.push({ field: emailField.name, message: errorMessage })
       }
     }
 
+    // phone number format (optional)
+    const phoneField = form.querySelector('[name*="phone_number"]')
+    if (phoneField && phoneField.value.trim()) {
+      const phoneRegex = /^\+?[\d\s-]{7,}$/
+      if (!phoneRegex.test(phoneField.value)) {
+        isValid = false
+        phoneField.classList.add('border-red-500')
+        const errorMessage = 'Please enter a valid phone number (at least 7 digits)'
+        this.showError(phoneField, errorMessage)
+        errors.push({ field: phoneField.name, message: errorMessage })
+      }
+    }
+
+    // password and confirmation (optional in profile context)
     const passwordField = form.querySelector('[name*="password"]:not([name*="current"])')
     const confirmField = form.querySelector('[name*="password_confirmation"]')
-
-    if (passwordField && confirmField && passwordField.value && confirmField.value) {
-      if (passwordField.value !== confirmField.value) {
+    if (passwordField && confirmField && passwordField.value.trim()) {
+      if (passwordField.value.length < 6) {
+        isValid = false
+        passwordField.classList.add('border-red-500')
+        const errorMessage = 'Password must be at least 6 characters'
+        this.showError(passwordField, errorMessage)
+        errors.push({ field: passwordField.name, message: errorMessage })
+      } else if (passwordField.value !== confirmField.value) {
         isValid = false
         confirmField.classList.add('border-red-500')
-        this.showError(confirmField, 'Passwords do not match')
+        const errorMessage = 'Passwords do not match'
+        this.showError(confirmField, errorMessage)
+        errors.push({ field: confirmField.name, message: errorMessage })
       }
+    } else if (confirmField && confirmField.value.trim() && !passwordField.value.trim()) {
+      isValid = false
+      confirmField.classList.add('border-red-500')
+      const errorMessage = 'Password is required if confirmation is provided'
+      this.showError(confirmField, errorMessage)
+      errors.push({ field: confirmField.name, message: errorMessage })
     }
 
     if (!isValid) {
-      event.preventDefault()
-      submitButton.disabled = false
-      submitButton.innerHTML = 'Update Profile'
-      this.showNotification('Please fix the errors below', 'error')
+      if (isProfileContext) {
+        submitButton.disabled = false
+        submitButton.innerHTML = 'Update Profile'
+        this.showNotification('Please fix the errors below', 'error')
+      } else {
+        // store errors and submission time in sessionStorage for signup/login
+        sessionStorage.setItem(`formErrors_${this.contextValue}`, JSON.stringify(errors))
+        sessionStorage.setItem(`submissionTime_${this.contextValue}`, Date.now().toString())
+        form.submit()
+      }
+    } else {
+      // clear errors from sessionStorage if valid
+      if (!isProfileContext) {
+        sessionStorage.removeItem(`formErrors_${this.contextValue}`)
+        sessionStorage.removeItem(`submissionTime_${this.contextValue}`)
+      }
+      form.submit()
+    }
+  }
+
+  restoreErrors() {
+    const submissionTime = sessionStorage.getItem(`submissionTime_${this.contextValue}`)
+    const timeSinceSubmission = submissionTime ? Date.now() - parseInt(submissionTime) : Infinity
+    const maxErrorDisplayTime = 5000 // 5 seconds
+
+    if (timeSinceSubmission < maxErrorDisplayTime) {
+      const errors = JSON.parse(sessionStorage.getItem(`formErrors_${this.contextValue}`)) || []
+      errors.forEach(({ field, message }) => {
+        const input = this.formTarget.querySelector(`[name="${field}"]`)
+        if (input) {
+          input.classList.add('border-red-500')
+          input.classList.remove('border-gray-200')
+          this.showError(input, message)
+        }
+      })
+    } else {
+      // clear stale errors
+      sessionStorage.removeItem(`formErrors_${this.contextValue}`)
+      sessionStorage.removeItem(`submissionTime_${this.contextValue}`)
     }
   }
 
