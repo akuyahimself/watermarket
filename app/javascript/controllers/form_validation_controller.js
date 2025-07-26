@@ -84,7 +84,7 @@ export default class extends Controller {
       }
     }
 
-    // password and confirmation (optional in profile context)
+    // password and confirmation (opti onal in profile context)
     const passwordField = form.querySelector('[name*="password"]:not([name*="current"])')
     const confirmField = form.querySelector('[name*="password_confirmation"]')
     if (passwordField && confirmField && passwordField.value.trim()) {
@@ -115,7 +115,7 @@ export default class extends Controller {
         submitButton.innerHTML = 'Update Profile'
         this.showNotification('Please fix the errors below', 'error')
       } else {
-        // store errors and submission time in sessionStorage for signup/login
+        // atore errors and submission time in sessionStorage for signup/login
         sessionStorage.setItem(`formErrors_${this.contextValue}`, JSON.stringify(errors))
         sessionStorage.setItem(`submissionTime_${this.contextValue}`, Date.now().toString())
         form.submit()
@@ -153,7 +153,9 @@ export default class extends Controller {
   }
 
   showError(field, message) {
-    const existingError = field.parentNode.querySelector('.error-message')
+    // find the form-group (parent of the relative(!) container)
+    const formGroup = field.closest('.form-group')
+    const existingError = formGroup.querySelector('.error-message')
     if (existingError) {
       existingError.remove()
     }
@@ -166,7 +168,7 @@ export default class extends Controller {
       </svg>
       ${message}
     `
-    field.parentNode.appendChild(errorDiv)
+    formGroup.appendChild(errorDiv)
   }
 
   showNotification(message, type = 'success') {
