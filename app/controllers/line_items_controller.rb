@@ -71,22 +71,26 @@ class LineItemsController < ApplicationController
   end
 
   def destroy
-    product = @line_item.product
     cart = @line_item.cart
     @line_item.destroy!
-    cart.line_items.reload
-    product_button_html = render_to_string(partial: "products/add_to_cart_button", formats: [ :html ], locals: { product: product, cart: cart })
-    logger.debug "Destroy: Product button HTML: #{product_button_html}"
+
+    @products = Product.order(:title)
 
     respond_to do |format|
       format.turbo_stream do
         render turbo_stream: [
-          turbo_stream.replace("cart_#{cart.id}", partial: "carts/cart", locals: { cart: cart, notice: "Line item was successfully destroyed." }),
-          turbo_stream.replace("cart_button", partial: "shared/cart_button", locals: { cart: cart }),
-          turbo_stream.replace("product_#{product.id}_button", partial: "products/add_to_cart_button", locals: { product: product, cart: cart })
+          turbo_stream.replace("cart_#{cart.id}",
+                              partial: "carts/cart",
+                              locals: { cart: cart, notice: "Product removed from cart." }),
+          turbo_stream.replace("cart_button",
+                              partial: "shared/cart_button",
+                              locals: { cart: cart }),
+          turbo_stream.replace("products",
+                              partial: "store/products_grid",
+                              locals: { products: @products, cart: cart })
         ]
       end
-      format.html { redirect_to cart_path(cart), status: :see_other, notice: "Line item was successfully destroyed." }
+      format.html { redirect_to root_path, status: :see_other, notice: "Product removed from cart." }
       format.json { head :no_content }
     end
   end

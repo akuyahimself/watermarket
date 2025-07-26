@@ -15,37 +15,17 @@
       ×
     </button>
     <div class="p-4 pt-12 overflow-x-auto">
-      <turbo-frame id="cart_<%= @cart.id %>">
+      <div id="cart_<%= @cart.id %>">
         <%= render partial: "carts/cart", locals: { cart: @cart } %>
-      </turbo-frame>
+      </div>
     </div>
   </div>
 
-  <% cache @products do %>
-    <% if @products.any? %>
-      <div id="products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <% @products.each do |product| %>
-          <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 scale-[0.85] flex flex-col">
-            <div class="relative">
-              <%= image_tag(product.image_url, class: "w-full h-55 object-contain", alt: product.title) %>
-            </div>
-            <div class="p-3 flex flex-col flex-grow">
-              <h2 class="font-bold text-2xl text-gray-900 mb-2"><%= product.title %></h2>
-              <p class="text-sm text-gray-500 mb-3 flex-grow"><%= truncate(strip_tags(product.description), length: 50) %></p>
-              <div class="mt-auto">
-                <div class="flex justify-between items-center mb-1">
-                  <span class="font-bold text-xl text-gray-900">$<%= product.price %></span>
-                  <turbo-frame id="product_<%= product.id %>_button" data-turbo="true">
-                    <%= render "products/add_to_cart_button", product: product, cart: @cart %>
-                  </turbo-frame>
-                </div>
-              </div>
-            </div>
-          </div>
-        <% end %>
-      </div>
-    <% else %>
-      <p class="text-center my-10 text-gray-500">No products found.</p>
-    <% end %>
+  <% if @products.any? %>
+    <turbo-frame id="products">
+      <%= render "store/products_grid", products: @products, cart: @cart %>
+    </turbo-frame>
+  <% else %>
+    <p class="text-center my-10 text-gray-500">No products found.</p>
   <% end %>
 </div>

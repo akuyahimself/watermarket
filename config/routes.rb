@@ -10,8 +10,14 @@ Rails.application.routes.draw do
   end
 
   resources :line_items
+
   resources :carts
-  resources :products
+
+  resources :products do
+    member do
+      get :button
+    end
+  end
 
   root "store#index", as: "root"
   get "about", to: "store#about", as: "about"
