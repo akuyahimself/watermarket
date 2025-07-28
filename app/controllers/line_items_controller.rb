@@ -74,6 +74,8 @@ class LineItemsController < ApplicationController
     cart = @line_item.cart
     @line_item.destroy!
 
+    # Force reload the cart to ensure fresh data
+    cart.reload
     @products = Product.order(:title)
 
     respond_to do |format|

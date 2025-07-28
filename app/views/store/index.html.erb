@@ -22,9 +22,7 @@
   </div>
 
   <% if @products.any? %>
-    <turbo-frame id="products">
-      <%= render "store/products_grid", products: @products, cart: @cart %>
-    </turbo-frame>
+    <%= render "store/products_grid", products: @products, cart: @cart %>
   <% else %>
     <p class="text-center my-10 text-gray-500">No products found.</p>
   <% end %>
