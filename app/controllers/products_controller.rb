@@ -1,70 +1,70 @@
-class CartsController < ApplicationController
-  include CurrentCart
-  before_action :authenticate_user!, only: [ :show ]
-  before_action :ensure_admin, only: [ :index, :new, :create, :edit, :update, :destroy ]
-  before_action :set_cart, only: [ :show ]
+class ProductsController < ApplicationController
+  before_action :set_product, only: %i[ show edit update destroy ]
 
+  # GET /products or /products.json
   def index
-    @carts = Cart.all
+    @products = Product.all
   end
 
+  # GET /products/1 or /products/1.json
   def show
   end
 
+  # GET /products/new
   def new
-    @cart = Cart.new
+    @product = Product.new
   end
 
+  # GET /products/1/edit
   def edit
   end
 
+  # POST /products or /products.json
   def create
-    @cart = Cart.new(cart_params)
+    @product = Product.new(product_params)
+
     respond_to do |format|
-      if @cart.save
-        format.html { redirect_to @cart, notice: "Cart was successfully created." }
-        format.json { render :show, status: :created, location: @cart }
+      if @product.save
+        format.html { redirect_to @product, notice: "Product was successfully created." }
+        format.json { render :show, status: :created, location: @product }
       else
         format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @cart.errors, status: :unprocessable_entity }
+        format.json { render json: @product.errors, status: :unprocessable_entity }
       end
     end
   end
 
+  # PATCH/PUT /products/1 or /products/1.json
   def update
     respond_to do |format|
-      if @cart.update(cart_params)
-        format.html { redirect_to @cart, notice: "Cart was successfully updated." }
-        format.json { render :show, status: :ok, location: @cart }
+      if @product.update(product_params)
+        format.html { redirect_to @product, notice: "Product was successfully updated." }
+        format.json { render :show, status: :ok, location: @product }
       else
         format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @cart.errors, status: :unprocessable_entity }
+        format.json { render json: @product.errors, status: :unprocessable_entity }
       end
     end
   end
 
+  # DELETE /products/1 or /products/1.json
   def destroy
-    @cart.destroy!
+    @product.destroy!
+
     respond_to do |format|
-      format.html { redirect_to carts_path, status: :see_other, notice: "Cart was successfully destroyed." }
+      format.html { redirect_to products_path, status: :see_other, notice: "Product was successfully destroyed." }
       format.json { head :no_content }
     end
   end
 
   private
-
-  def set_cart
-    if current_user&.admin?
-      @cart = Cart.find_by(id: params[:id])
-    else
-      @cart = current_user&.cart
+    # Use callbacks to share common setup or constraints between actions.
+    def set_product
+      @product = Product.find(params.expect(:id))
     end
-    unless @cart
-      redirect_to root_path, alert: "Cart not found."
-    end
-  end
 
-  def cart_params
-    params.fetch(:cart, {}).permit(:user_id)
-  end
+    # Only allow a list of trusted parameters through.
+    def product_params
+      params.expect(product: [ :title, :description, :image_url, :price ])
+    end
 end

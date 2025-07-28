@@ -7,7 +7,7 @@
         </div>
         <div class="p-3 flex flex-col flex-grow">
           <h2 class="font-bold text-2xl text-gray-900 mb-2"><%= product.title %></h2>
-          <p class="text-sm text-gray-500 mb-3 flex-grow"><%= truncate(strip_tags(product.description), length: 50) %></p>
+          <a href="#" class="text-green-600 text-lg underline hover:text-green-700 transition-colors duration-200 mb-3">More information</a>
           <div class="mt-auto">
             <div class="flex justify-between items-center mb-1">
               <span class="font-bold text-xl text-gray-900">$<%= product.price %></span>
