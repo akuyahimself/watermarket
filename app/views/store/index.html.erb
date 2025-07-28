@@ -1,6 +1,5 @@
 <% content_for :title, "Products" %>
-
-<div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" data-controller="cart">
+<div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" data-controller="cart products-refresh">
   <div class="flex justify-between items-center mb-8">
     <h1 class="font-bold text-3xl text-gray-900">Products</h1>
     <% cart_count = @cart.line_items.count %>
@@ -9,7 +8,7 @@
       <%= render partial: "shared/cart_button", locals: { cart: @cart } %>
     </div>
   </div>
-
+  
   <div class="fixed top-0 right-0 h-full w-[70%] bg-white shadow-lg transform translate-x-full transition-transform duration-300 ease-in-out z-50" data-cart-target="cart">
     <button class="absolute top-4 left-4 text-gray-500 hover:text-gray-700 text-4xl" data-action="click->cart#toggle">
       ×
@@ -20,7 +19,7 @@
       </div>
     </div>
   </div>
-
+  
   <% if @products.any? %>
     <%= render "store/products_grid", products: @products, cart: @cart %>
   <% else %>

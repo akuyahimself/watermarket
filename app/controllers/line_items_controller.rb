@@ -25,8 +25,12 @@ class LineItemsController < ApplicationController
       if @line_item.save
         format.turbo_stream do
           @cart.line_items.reload
+          # Update both possible button locations (grid and show page)
           render turbo_stream: [
             turbo_stream.replace("product_#{product.id}_button",
+              partial: "products/add_to_cart_button",
+              locals: { product: product, cart: @cart }),
+            turbo_stream.replace("product_show_#{product.id}_button",
               partial: "products/add_to_cart_button",
               locals: { product: product, cart: @cart }),
             turbo_stream.replace("cart_button",
@@ -72,6 +76,7 @@ class LineItemsController < ApplicationController
 
   def destroy
     cart = @line_item.cart
+    product_id = @line_item.product.id
     @line_item.destroy!
 
     # Force reload the cart to ensure fresh data
@@ -82,14 +87,18 @@ class LineItemsController < ApplicationController
       format.turbo_stream do
         render turbo_stream: [
           turbo_stream.replace("cart_#{cart.id}",
-                              partial: "carts/cart",
-                              locals: { cart: cart, notice: "Product removed from cart." }),
+            partial: "carts/cart",
+            locals: { cart: cart, notice: "Product removed from cart." }),
           turbo_stream.replace("cart_button",
-                              partial: "shared/cart_button",
-                              locals: { cart: cart }),
+            partial: "shared/cart_button",
+            locals: { cart: cart }),
           turbo_stream.replace("products",
-                              partial: "store/products_grid",
-                              locals: { products: @products, cart: cart })
+            partial: "store/products_grid",
+            locals: { products: @products, cart: cart }),
+          # also update show page button if it exists
+          turbo_stream.replace("product_show_#{product_id}_button",
+            partial: "products/add_to_cart_button",
+            locals: { product: Product.find(product_id), cart: cart })
         ]
       end
       format.html { redirect_to root_path, status: :see_other, notice: "Product removed from cart." }

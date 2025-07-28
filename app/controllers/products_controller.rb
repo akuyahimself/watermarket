@@ -1,6 +1,6 @@
 class ProductsController < ApplicationController
   include CurrentCart
-  before_action :set_cart, only: %i[new create]
+  before_action :set_cart, only: %i[show]
   before_action :set_product, only: %i[ show edit update destroy ]
 
   # GET /products or /products.json
