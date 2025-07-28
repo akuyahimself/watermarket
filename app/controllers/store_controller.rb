@@ -15,6 +15,9 @@ class StoreController < ApplicationController
               locals: { products: @products, cart: @cart }),
             turbo_stream.replace("cart_button",
               partial: "shared/cart_button",
+              locals: { cart: @cart }),
+            turbo_stream.replace("cart_#{@cart.id}",
+              partial: "carts/cart",
               locals: { cart: @cart })
           ]
         else
