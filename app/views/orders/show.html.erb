@@ -7,11 +7,14 @@
     <% end %>
 
     <h1 class="font-bold text-4xl text-gray-900 mb-8 text-center animate-fade-in-down">Order Details</h1>
-    <div class="mt-6 text-center animate-[fade-in-up_0.5s_ease-out_0.8s]">
-      <span class="px-3 py-1 bg-green-100 text-green-700 font-medium text-sm border border-green-300">
-        Your order has been confirmed, stay tuned for status updates
-      </span>
-    </div>
+    
+    <% unless current_user&.admin? %>
+      <div class="mt-6 text-center animate-[fade-in-up_0.5s_ease-out_0.8s]">
+        <span class="px-3 py-1 bg-green-100 text-green-700 font-medium text-sm border border-green-300">
+          Your order has been confirmed, stay tuned for status updates
+        </span>
+      </div>
+    <% end %>
 
     <div class="bg-white rounded-2xl shadow-lg transform transition-all duration-300 animate-fade-in-up overflow-hidden">
       <div class="p-6">
@@ -98,20 +101,33 @@
         </div>
         <div class="p-6">
           <% if @order.status == 'pending' %>
-            <%= button_to "📦 Ship Order", ship_order_path(@order), method: :post, 
-                class: "w-full px-8 py-3 bg-blue-600 text-white font-semibold text-lg rounded-lg hover:bg-blue-700 transition-colors duration-200 transform hover:scale-105 shadow-sm" %>
+            <%= button_to ship_order_path(@order), method: :post, class: "w-full px-8 py-3 bg-blue-600 text-white font-semibold text-lg rounded-lg hover:bg-blue-700 transition-colors duration-200 transform hover:scale-105 shadow-sm flex items-center justify-center" do %>
+              <svg class="w-5 h-5 mr-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Ship order icon">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+              </svg>
+              Ship Order
+            <% end %>
           <% elsif @order.status == 'shipped' %>
             <div class="flex gap-3">
-              <div class="flex-[3] px-6 py-3 bg-green-100 text-green-800 font-semibold text-lg rounded-lg text-center border-2 border-green-200">
-                ✅ Order was shipped
+              <div class="flex-[3] px-6 py-3 bg-green-100 text-green-800 font-semibold text-lg rounded-lg text-center border-2 border-green-200 flex items-center justify-center">
+                <svg class="w-5 h-5 mr-2 text-green-800" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Order shipped icon">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                Order was shipped
               </div>
-              <%= button_to "❌ Cancel Shipping", cancel_shipping_order_path(@order), method: :post,
-                  class: "flex-[2] px-4 py-3 bg-red-600 text-white font-semibold text-lg rounded-lg hover:bg-red-700 transition-colors duration-200 transform hover:scale-105 shadow-sm",
-                  data: { turbo_confirm: "Are you sure you want to cancel shipping?" } %>
+              <%= button_to cancel_shipping_order_path(@order), method: :post, class: "flex-[2] px-4 py-3 bg-red-600 text-white font-semibold text-lg rounded-lg hover:bg-red-700 transition-colors duration-200 transform hover:scale-105 shadow-sm flex items-center justify-center", data: { turbo_confirm: "Are you sure you want to cancel shipping?" } do %>
+                <svg class="w-5 h-5 mr-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Cancel shipping icon">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+                Cancel Shipping
+              <% end %>
             </div>
           <% elsif @order.status == 'delivered' %>
-            <div class="w-full px-8 py-3 bg-green-100 text-green-800 font-semibold text-lg rounded-lg text-center border-2 border-green-200">
-              ✅ Order was delivered
+            <div class="w-full px-8 py-3 bg-green-100 text-green-800 font-semibold text-lg rounded-lg text-center border-2 border-green-200 flex items-center justify-center">
+              <svg class="w-5 h-5 mr-2 text-green-800" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Order delivered icon">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              Order was delivered
             </div>
           <% end %>
         </div>
