@@ -8,12 +8,13 @@ class OrdersController < ApplicationController
 
   def index
     if current_user&.admin?
-      @orders = Order.all
+      @orders = Order.all.order(created_at: :desc)
     elsif current_user
       @orders = Order.where(user_id: current_user.id)
                   .or(Order.where(email: current_user.email, user_id: nil))
+                  .order(created_at: :desc)
     else
-      @orders = Order.where(session_id: session.id.to_s)
+      @orders = Order.where(session_id: session.id.to_s).order(created_at: :desc)
     end
   end
 
