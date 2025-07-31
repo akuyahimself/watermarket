@@ -5,8 +5,26 @@
         <h2 class="text-xl font-bold text-gray-900">
           Order from <%= order.created_at.strftime(order.created_at.year == Time.current.year ? "%d.%m" : "%d.%m.%Y") %>
         </h2>
-        <span class="px-3 py-1 bg-green-100 text-green-700 font-medium text-sm rounded-full border border-green-300">
-          confirmed
+        <span class="px-3 py-1 font-medium text-sm rounded-full border <%= case order.status
+          when 'pending'
+            'bg-yellow-100 text-yellow-700 border-yellow-300'
+          when 'shipped'
+            'bg-blue-100 text-blue-700 border-blue-300'
+          when 'delivered'
+            'bg-green-100 text-green-700 border-green-300'
+          else
+            'bg-gray-100 text-gray-700 border-gray-300'
+          end %>">
+          <%= case order.status
+            when 'pending'
+              'Confirmed'
+            when 'shipped'
+              'Shipped'
+            when 'delivered'
+              'Delivered'
+            else
+              order.status.humanize
+            end %>
         </span>
       </div>
 
@@ -15,6 +33,15 @@
           <span class="font-medium">Address:</span> <%= truncate(order.address, length: 45) %>
         </p>
       </div>
+
+      <% if order.tracking_number.present? %>
+        <div class="mb-3">
+          <p class="text-sm text-gray-600">
+            <span class="font-medium">Tracking:</span> 
+            <span class="font-mono text-blue-600"><%= order.tracking_number %></span>
+          </p>
+        </div>
+      <% end %>
 
       <div class="mb-6">
         <ul class="text-sm text-gray-600 space-y-1">
