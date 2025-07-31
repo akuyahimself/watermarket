@@ -1,13 +1,15 @@
 class ProductsController < ApplicationController
   include CurrentCart
   before_action :set_cart, only: %i[show]
-  before_action :set_product, only: %i[ show edit update destroy ]
+  before_action :set_product, only: %i[show edit update destroy]
+  before_action :ensure_admin, only: %i[index new create edit update destroy]
 
   # GET /products or /products.json
   def index
     @products = Product.all
   end
 
+  # GET /products/1 or /products/1.json
   def show
   end
 
@@ -62,6 +64,11 @@ class ProductsController < ApplicationController
     # Use callbacks to share common setup or constraints between actions.
     def set_product
       @product = Product.find(params.expect(:id))
+    rescue ActiveRecord::RecordNotFound
+      respond_to do |format|
+        format.html { redirect_to root_path, alert: "Product not found." }
+        format.json { render json: { error: "Product not found" }, status: :not_found }
+      end
     end
 
     # Only allow a list of trusted parameters through.

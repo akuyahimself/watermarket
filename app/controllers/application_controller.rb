@@ -10,7 +10,7 @@ class ApplicationController < ActionController::Base
   end
   def ensure_admin
     unless current_user&.admin?
-      redirect_to root_path, alert: "Вы не авторизованы для выполнения этого действия."
+      redirect_to root_path, alert: "You are not authorized to do this"
     end
   end
 end
