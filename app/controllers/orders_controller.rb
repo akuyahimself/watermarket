@@ -2,8 +2,8 @@ class OrdersController < ApplicationController
   include CurrentCart
   before_action :set_cart, only: %i[new create]
   before_action :ensure_cart_isnt_empty, only: %i[new create]
-  before_action :set_order, only: %i[show edit update destroy ship]
-  before_action :ensure_admin, only: %i[edit update destroy ship]
+  before_action :set_order, only: %i[show edit update destroy ship cancel_shipping]
+  before_action :ensure_admin, only: %i[edit update destroy ship cancel_shipping]
   before_action :authorize_order, only: :show
 
   def index
@@ -86,6 +86,18 @@ class OrdersController < ApplicationController
         format.json { render :show, status: :ok, location: @order }
       else
         format.html { redirect_to @order, alert: "Failed to ship order." }
+        format.json { render json: @order.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  def cancel_shipping
+    respond_to do |format|
+      if @order.update(status: "pending", tracking_number: nil)
+        format.html { redirect_to @order, notice: "Shipping was successfully cancelled." }
+        format.json { render :show, status: :ok, location: @order }
+      else
+        format.html { redirect_to @order, alert: "Failed to cancel shipping." }
         format.json { render json: @order.errors, status: :unprocessable_entity }
       end
     end

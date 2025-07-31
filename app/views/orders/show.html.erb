@@ -39,6 +39,26 @@
           </p>
         </div>
 
+        <div class="mb-4 animate-[fade-in-up_0.5s_ease-out_0.42s]">
+          <p class="text-sm text-gray-600">
+            <span class="font-medium">Status:</span> 
+            <span class="px-2 py-1 rounded-full text-xs font-medium
+              <%= case @order.status
+                  when 'pending' then 'bg-yellow-100 text-yellow-800'
+                  when 'shipped' then 'bg-blue-100 text-blue-800'
+                  when 'delivered' then 'bg-green-100 text-green-800'
+                  else 'bg-gray-100 text-gray-800'
+                  end %>">
+              <%= @order.status.humanize %>
+            </span>
+          </p>
+          <% if @order.tracking_number.present? %>
+            <p class="text-sm text-gray-600 mt-1">
+              <span class="font-medium">Tracking Number:</span> <%= @order.tracking_number %>
+            </p>
+          <% end %>
+        </div>
+
         <div class="my-4 border-t border-gray-200 animate-[fade-in-up_0.5s_ease-out_0.45s]"></div>
 
         <div class="mb-4 animate-[fade-in-up_0.5s_ease-out_0.5s]">
@@ -62,15 +82,40 @@
       </div>
 
       <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 animate-[fade-in-up_0.5s_ease-out_0.7s]">
-        <div class="flex justify-end gap-3">
-          <% if @order.status == 'pending' %>
-            <%= button_to "Ship Order", ship_order_path(@order), method: :post, class: "px-8 py-3 bg-blue-600 text-white font-semibold text-lg rounded-lg hover:bg-blue-700 transition-colors duration-200 transform hover:scale-105 shadow-sm" %>
-          <% end %>
-          <%= link_to "Edit", edit_order_path(@order), class: "px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm" %>
-          <%= link_to "Cancel", @order, method: :delete, data: { turbo_confirm: "Are you sure?", turbo_method: :delete }, class: "px-8 py-3 bg-red-600 text-white font-semibold text-lg rounded-lg hover:bg-red-500 transition-colors duration-200 transform hover:scale-105 shadow-sm" %>
-          <%= link_to "Back to orders", orders_path, class: "px-8 py-3 bg-gray-100 text-gray-700 font-semibold text-lg rounded-lg hover:bg-gray-200 transition-colors duration-200 transform hover:scale-105 shadow-sm" %>
+        <div class="flex justify-center items-center gap-6 w-full">
+          <%= link_to "Edit", edit_order_path(@order), class: "flex-1 px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm text-center" %>
+          <%= link_to "Cancel", @order, method: :delete, data: { turbo_confirm: "Are you sure?", turbo_method: :delete }, class: "flex-1 px-8 py-3 bg-red-600 text-white font-semibold text-lg rounded-lg hover:bg-red-500 transition-colors duration-200 transform hover:scale-105 shadow-sm text-center" %>
+          <%= link_to "Back to orders", orders_path, class: "flex-1 px-8 py-3 bg-gray-100 text-gray-700 font-semibold text-lg rounded-lg hover:bg-gray-200 transition-colors duration-200 transform hover:scale-105 shadow-sm text-center" %>
         </div>
       </div>
     </div>
+
+    <!-- Admin Controls Section -->
+    <% if current_user&.admin? %>
+      <div class="mt-6 bg-white rounded-2xl shadow-lg transform transition-all duration-300 animate-fade-in-up overflow-hidden">
+        <div class="px-6 py-4 bg-blue-50 border-b border-blue-100">
+          <h3 class="text-lg font-bold text-blue-900">Admin Controls</h3>
+        </div>
+        <div class="p-6">
+          <% if @order.status == 'pending' %>
+            <%= button_to "📦 Ship Order", ship_order_path(@order), method: :post, 
+                class: "w-full px-8 py-3 bg-blue-600 text-white font-semibold text-lg rounded-lg hover:bg-blue-700 transition-colors duration-200 transform hover:scale-105 shadow-sm" %>
+          <% elsif @order.status == 'shipped' %>
+            <div class="flex gap-3">
+              <div class="flex-[3] px-6 py-3 bg-green-100 text-green-800 font-semibold text-lg rounded-lg text-center border-2 border-green-200">
+                ✅ Order was shipped
+              </div>
+              <%= button_to "❌ Cancel Shipping", cancel_shipping_order_path(@order), method: :post,
+                  class: "flex-[2] px-4 py-3 bg-red-600 text-white font-semibold text-lg rounded-lg hover:bg-red-700 transition-colors duration-200 transform hover:scale-105 shadow-sm",
+                  data: { turbo_confirm: "Are you sure you want to cancel shipping?" } %>
+            </div>
+          <% elsif @order.status == 'delivered' %>
+            <div class="w-full px-8 py-3 bg-green-100 text-green-800 font-semibold text-lg rounded-lg text-center border-2 border-green-200">
+              ✅ Order was delivered
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
   </div>
 </div>
