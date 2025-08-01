@@ -6,57 +6,59 @@ class OrdersController < ApplicationController
   before_action :ensure_admin, only: %i[edit update destroy ship cancel_shipping]
   before_action :authorize_order, only: :show
 
-  def index
-    if current_user&.admin?
-      base_orders = Order.all
-    elsif current_user
-      base_orders = Order.where(user_id: current_user.id)
-                         .or(Order.where(email: current_user.email, user_id: nil))
-    else
-      base_orders = Order.where(session_id: session.id.to_s)
-    end
+  STATUS_MAPPING = {
+    "pending" => 0,
+    "shipped" => 1,
+    "delivered" => 2
+  }.freeze
 
-    # Track search and filter states
+  def index
+    base_orders = determine_base_orders
+
     @search_performed = params[:search].present?
     @confirmed_search = params[:confirmed_search] == "true"
-    @filter_status = params[:filter_status]
-    @filter_performed = @filter_status.present?
+    @filter_status = params[:filter_status]&.downcase&.strip
+    @filter_performed = @filter_status.present? && STATUS_MAPPING.key?(@filter_status)
+    @db_filter_status = STATUS_MAPPING[@filter_status]
+
+    Rails.logger.debug "=== Orders Index Debug ==="
+    Rails.logger.debug "Raw params: #{params.inspect}"
+    Rails.logger.debug "Search: '#{params[:search]}' (performed: #{@search_performed}, confirmed: #{@confirmed_search})"
+    Rails.logger.debug "Filter: '#{@filter_status}' (performed: #{@filter_performed}, db_status: #{@db_filter_status})"
 
     @orders = base_orders
 
-    # Apply status filter first if present
-    if @filter_performed
-      @orders = @orders.where(status: @filter_status)
+    if @search_performed
+      @orders = apply_search_filter(@orders, params[:search])
     end
 
-    # Apply search filter
-    if @search_performed
-      search_term = params[:search].strip
-
-      if search_term =~ /^\d{2}\.\d{2}(?:\.\d{4})?$/
-        begin
-          day, month, year = search_term.split(".").map(&:to_i)
-          year ||= Time.current.year
-          search_date = Date.new(year, month, day)
-          @orders = @orders.where(created_at: search_date.beginning_of_day..search_date.end_of_day)
-        rescue ArgumentError
-          @orders = @orders.where("email LIKE ?", "%#{search_term}%")
-        end
-      else
-        @orders = @orders.where("email LIKE ?", "%#{search_term}%")
-      end
-
-      # If no results and search not confirmed, revert to previous state
-      if @orders.empty? && !@confirmed_search
-        @orders = @filter_performed ? base_orders.where(status: @filter_status) : base_orders
-      end
+    if @filter_performed && @db_filter_status
+      @orders = apply_status_filter(@orders, @db_filter_status)
     end
 
     @orders = @orders.order(created_at: :desc)
 
+    Rails.logger.debug "Final orders count: #{@orders.count}"
+    Rails.logger.debug "========================="
+
     respond_to do |format|
       format.html
-      format.turbo_stream
+      format.turbo_stream do
+        # only update orders IF:
+        # 1 -> there are results to show, OR
+        # 2 -> user confirmed search (pressed Enter) and search was performed, OR
+        # 3 -> filter was performed (filters always show results/no results)
+        should_update_orders = !@orders.empty? ||
+                              (@search_performed && @confirmed_search) ||
+                              (@filter_performed && !(@search_performed && !@confirmed_search))
+
+        if should_update_orders
+          render turbo_stream: turbo_stream.replace("orders", partial: "orders/orders_list", locals: { orders: @orders })
+        else
+          # don't update orders display - user is still typing and no results found
+          head :ok
+        end
+      end
     end
   end
 
@@ -147,6 +149,62 @@ class OrdersController < ApplicationController
   end
 
   private
+
+  def determine_base_orders
+    if current_user&.admin?
+      Order.all
+    elsif current_user
+      Order.where(user_id: current_user.id)
+           .or(Order.where(email: current_user.email, user_id: nil))
+    else
+      Order.where(session_id: session.id.to_s)
+    end
+  end
+
+  def apply_search_filter(orders, search_term)
+    return orders if search_term.blank?
+
+    search_term = search_term.strip
+
+    # Check if search term is a date pattern (dd.mm or dd.mm.yyyy)
+    if search_term =~ /^\d{1,2}\.\d{1,2}(?:\.\d{4})?$/
+      apply_date_search(orders, search_term)
+    else
+      # Search by email
+      orders.where("email LIKE ?", "%#{search_term}%")
+    end
+  end
+
+  def apply_date_search(orders, date_string)
+    begin
+      parts = date_string.split(".").map(&:to_i)
+      day = parts[0]
+      month = parts[1]
+      year = parts[2] || Time.current.year
+
+      # Validate date components
+      if month < 1 || month > 12 || day < 1 || day > 31
+        Rails.logger.warn "Invalid date components: #{date_string}"
+        return orders.none
+      end
+
+      search_date = Date.new(year, month, day)
+      date_range = search_date.beginning_of_day..search_date.end_of_day
+
+      Rails.logger.debug "Searching for orders created on: #{search_date} (#{date_range})"
+      orders.where(created_at: date_range)
+
+    rescue ArgumentError => e
+      Rails.logger.warn "Invalid date format '#{date_string}': #{e.message}"
+      # If date parsing fails, treat as email search
+      orders.where("email LIKE ?", "%#{date_string}%")
+    end
+  end
+
+  def apply_status_filter(orders, status_value)
+    Rails.logger.debug "Applying status filter: #{status_value}"
+    orders.where(status: status_value)
+  end
 
   def set_order
     @order = Order.find(params.require(:id))

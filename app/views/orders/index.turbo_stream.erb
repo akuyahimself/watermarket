@@ -1,12 +1,20 @@
 <%= turbo_stream.replace "orders" do %>
   <div id="orders">
     <% if @orders.empty? %>
-      <% if @search_performed && @confirmed_search %>
+      <% if (@search_performed && @confirmed_search) || @filter_performed %>
         <div class="flex flex-col items-center justify-center min-h-[50vh]">
           <svg class="w-32 h-32 text-gray-400 animate-fade-in mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="No matches icon">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
           </svg>
-          <p class="text-gray-500 text-lg mb-6 text-center animate-fade-in-down">No matches found for your search.</p>
+          <p class="text-gray-500 text-lg mb-6 text-center animate-fade-in-down">
+            <% if @filter_performed && @search_performed %>
+              No orders found matching your search and filter criteria.
+            <% elsif @filter_performed %>
+              No <%= @filter_status %> orders found.
+            <% else %>
+              No matches found for your search.
+            <% end %>
+          </p>
           <%= link_to "Back to all orders", orders_path, class: "px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm animate-fade-in-up" %>
         </div>
       <% else %>
