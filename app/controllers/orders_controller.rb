@@ -16,11 +16,20 @@ class OrdersController < ApplicationController
       base_orders = Order.where(session_id: session.id.to_s)
     end
 
-    # track if a search was performed and it was confirmed (Enter pressed)
+    # Track search and filter states
     @search_performed = params[:search].present?
     @confirmed_search = params[:confirmed_search] == "true"
+    @filter_status = params[:filter_status]
+    @filter_performed = @filter_status.present?
 
     @orders = base_orders
+
+    # Apply status filter first if present
+    if @filter_performed
+      @orders = @orders.where(status: @filter_status)
+    end
+
+    # Apply search filter
     if @search_performed
       search_term = params[:search].strip
 
@@ -37,8 +46,10 @@ class OrdersController < ApplicationController
         @orders = @orders.where("email LIKE ?", "%#{search_term}%")
       end
 
-      # if no results and not confirmed then revert to all orders
-      @orders = base_orders if @orders.empty? && !@confirmed_search
+      # If no results and search not confirmed, revert to previous state
+      if @orders.empty? && !@confirmed_search
+        @orders = @filter_performed ? base_orders.where(status: @filter_status) : base_orders
+      end
     end
 
     @orders = @orders.order(created_at: :desc)

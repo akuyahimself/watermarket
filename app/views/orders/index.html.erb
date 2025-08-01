@@ -1,54 +1,152 @@
 <% content_for :title, "Your Orders" %>
-
 <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
   <% if notice.present? %>
     <p class="py-2 px-3 bg-green-50 mb-6 text-green-500 font-medium rounded-md inline-block animate-fade-in-down" id="notice"><%= notice %></p>
   <% end %>
-
+  
   <h1 class="font-bold text-4xl text-gray-900 mb-8 text-center animate-fade-in-down">Your Orders</h1>
 
-  <!-- search -->
-  <div class="max-w-2xl mx-auto mb-8 animate-fade-in-down" data-controller="search">
-    <div class="relative">
-      <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
-        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Search icon">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-        </svg>
+  <!-- search and flter -->
+  <div class="max-w-2xl mx-auto mb-8 animate-fade-in-down">
+    <div class="flex gap-2">
+      <div class="flex-1" data-controller="search">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Search icon">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </div>
+          <input
+            type="text"
+            data-search-target="input"
+            data-action="input->search#search keydown->search#search"
+            value="<%= params[:search] %>"
+            class="w-full pl-12 pr-12 py-4 text-lg border border-gray-300 rounded-2xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md bg-white"
+            autocomplete="off"/>
+            <button
+              type="button"
+              data-action="click->search#clear"
+              class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-400 hover:text-gray-600 transition-colors duration-200">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Clear search icon">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+        </div>
       </div>
-      <input
-        type="text"
-        data-search-target="input"
-        data-action="input->search#search keydown->search#search"
-        placeholder="Email or date (DD.MM or DD.MM.YYYY)"
-        value="<%= params[:search] %>"
-        class="w-full pl-12 pr-12 py-4 text-lg border border-gray-300 rounded-2xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md bg-white"
-        autocomplete="off"
-      />
-      <% if params[:search].present? %>
+
+      <div class="relative" data-controller="orders-filter" data-orders-filter-current-status-value="<%= params[:filter_status] || '' %>">
         <button
           type="button"
-          data-action="click->search#clear"
-          class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-400 hover:text-gray-600 transition-colors duration-200"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Clear search icon">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          data-action="click->orders-filter#toggle"
+          data-orders-filter-target="button"
+          class="flex items-center gap-2 px-4 py-4 text-lg border border-gray-300 rounded-2xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md bg-white text-gray-700 whitespace-nowrap">
+          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Filter icon">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+          </svg>
+          <span data-orders-filter-target="currentFilter">Filter by date</span>
+          <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
           </svg>
         </button>
+
+        <div 
+          data-orders-filter-target="dropdown"
+          class="absolute right-0 mt-2 w-64 bg-white border border-gray-200 rounded-lg shadow-lg z-10 hidden">
+          <div class="py-2">
+            <button
+              type="button"
+              data-action="click->orders-filter#filterByDate"
+              class="w-full text-left px-4 py-2 hover:bg-gray-50 transition-colors duration-150 flex items-center gap-2">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+              Filter by date
+              <% if params[:filter_status].blank? %>
+                <svg class="w-4 h-4 text-green-500 ml-auto" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                </svg>
+              <% end %>
+            </button>
+            
+            <hr class="my-1 border-gray-100">
+            
+            <button
+              type="button"
+              data-action="click->orders-filter#filterByStatus"
+              data-status="pending"
+              class="w-full text-left px-4 py-2 hover:bg-gray-50 transition-colors duration-150 flex items-center gap-2">
+              <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+              Filter by status: Pending
+              <% if params[:filter_status] == "pending" %>
+                <svg class="w-4 h-4 text-green-500 ml-auto" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                </svg>
+              <% end %>
+            </button>
+            
+            <button
+              type="button"
+              data-action="click->orders-filter#filterByStatus"
+              data-status="shipped"
+              class="w-full text-left px-4 py-2 hover:bg-gray-50 transition-colors duration-150 flex items-center gap-2">
+              <div class="w-3 h-3 rounded-full bg-blue-400"></div>
+              Filter by status: Shipped
+              <% if params[:filter_status] == "shipped" %>
+                <svg class="w-4 h-4 text-green-500 ml-auto" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                </svg>
+              <% end %>
+            </button>
+            
+            <button
+              type="button"
+              data-action="click->orders-filter#filterByStatus"
+              data-status="delivered"
+              class="w-full text-left px-4 py-2 hover:bg-gray-50 transition-colors duration-150 flex items-center gap-2">
+              <div class="w-3 h-3 rounded-full bg-green-400"></div>
+              Filter by status: Delivered
+              <% if params[:filter_status] == "delivered" %>
+                <svg class="w-4 h-4 text-green-500 ml-auto" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                </svg>
+              <% end %>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2 text-sm text-gray-500 text-center">
+      <% if params[:filter_status].present? || params[:search].present? %>
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <span>Search by email address or date (e.g. john@example.com or 25.12)</span>
+          <% if params[:filter_status].present? || params[:search].present? %>
+            <span>•</span>
+            <%= link_to "Clear all filters", orders_path, class: "text-green-600 hover:text-green-700 font-medium" %>
+          <% end %>
+        </div>
+      <% else %>
+        <span>Search by email address or date (e.g. john@example.com or 25.12)</span>
       <% end %>
     </div>
-    <p class="text-sm text-gray-500 mt-2 text-center">
-      Search by email address or date (e.g. john@example.com or 25.12)
-    </p>
   </div>
 
   <div id="orders">
     <% if @orders.empty? %>
-      <% if @search_performed && @confirmed_search %>
+      <% if (@search_performed && @confirmed_search) || @filter_performed %>
         <div class="flex flex-col items-center justify-center min-h-[50vh]">
-          <svg class="w-32 h-32 text-gray-400 animate fade-in mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="No matches icon">
+          <svg class="w-32 h-32 text-gray-400 animate-fade-in mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="No matches icon">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
           </svg>
-          <p class="text-gray-500 text-lg mb-6 text-center animate-fade-in-down">No matches found for your search.</p>
+          <p class="text-gray-500 text-lg mb-6 text-center animate-fade-in-down">
+            <% if @filter_performed && @search_performed %>
+              No orders found matching your search and filter criteria.
+            <% elsif @filter_performed %>
+              No <%= @filter_status %> orders found.
+            <% else %>
+              No matches found for your search.
+            <% end %>
+          </p>
           <%= link_to "Back to all orders", orders_path, class: "px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm animate-fade-in-up" %>
         </div>
       <% else %>

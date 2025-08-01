@@ -5,7 +5,7 @@ export default class extends Controller {
   static targets = ["input"]
 
   connect() {
-    this.debounceSearch = this.debounce(this.performSearch.bind(this), 1250);
+    this.debounceSearch = this.debounce(this.performSearch.bind(this), 800);
   }
 
   search(event) {
