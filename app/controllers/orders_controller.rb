@@ -8,13 +8,44 @@ class OrdersController < ApplicationController
 
   def index
     if current_user&.admin?
-      @orders = Order.all.order(created_at: :desc)
+      base_orders = Order.all
     elsif current_user
-      @orders = Order.where(user_id: current_user.id)
-                  .or(Order.where(email: current_user.email, user_id: nil))
-                  .order(created_at: :desc)
+      base_orders = Order.where(user_id: current_user.id)
+                         .or(Order.where(email: current_user.email, user_id: nil))
     else
-      @orders = Order.where(session_id: session.id.to_s).order(created_at: :desc)
+      base_orders = Order.where(session_id: session.id.to_s)
+    end
+
+    # track if a search was performed and it was confirmed (Enter pressed)
+    @search_performed = params[:search].present?
+    @confirmed_search = params[:confirmed_search] == "true"
+
+    @orders = base_orders
+    if @search_performed
+      search_term = params[:search].strip
+
+      if search_term =~ /^\d{2}\.\d{2}(?:\.\d{4})?$/
+        begin
+          day, month, year = search_term.split(".").map(&:to_i)
+          year ||= Time.current.year
+          search_date = Date.new(year, month, day)
+          @orders = @orders.where(created_at: search_date.beginning_of_day..search_date.end_of_day)
+        rescue ArgumentError
+          @orders = @orders.where("email LIKE ?", "%#{search_term}%")
+        end
+      else
+        @orders = @orders.where("email LIKE ?", "%#{search_term}%")
+      end
+
+      # if no results and not confirmed then revert to all orders
+      @orders = base_orders if @orders.empty? && !@confirmed_search
+    end
+
+    @orders = @orders.order(created_at: :desc)
+
+    respond_to do |format|
+      format.html
+      format.turbo_stream
     end
   end
 

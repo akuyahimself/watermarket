@@ -7,29 +7,63 @@
 
   <h1 class="font-bold text-4xl text-gray-900 mb-8 text-center animate-fade-in-down">Your Orders</h1>
 
-  <% if @orders.empty? %>
-    <div class="flex flex-col items-center justify-center min-h-[50vh]">
-      <svg class="w-32 h-32 text-gray-400 animate-fade-in mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14V6a2 2 0 00-2-2H7a2 2 0 00-2 2v8m14 0H5m0 0v4a2 2 0 002 2h10a2 2 0 002-2v-4m-4-2H9"></path>
-      </svg>
-      <p class="text-gray-500 text-lg mb-6 text-center animate-fade-in-down">Looks like you haven't placed any orders yet.</p>
-      <%= link_to "Back to catalog", root_path, class: "px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm animate-fade-in-up" %>
+  <!-- search -->
+  <div class="max-w-2xl mx-auto mb-8 animate-fade-in-down" data-controller="search">
+    <div class="relative">
+      <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Search icon">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+      <input
+        type="text"
+        data-search-target="input"
+        data-action="input->search#search keydown->search#search"
+        placeholder="Email or date (DD.MM or DD.MM.YYYY)"
+        value="<%= params[:search] %>"
+        class="w-full pl-12 pr-12 py-4 text-lg border border-gray-300 rounded-2xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md bg-white"
+        autocomplete="off"
+      />
+      <% if params[:search].present? %>
+        <button
+          type="button"
+          data-action="click->search#clear"
+          class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-400 hover:text-gray-600 transition-colors duration-200"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Clear search icon">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      <% end %>
     </div>
-  <% else %>
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-      <%= render @orders %>
-    </div>
-  <% end %>
+    <p class="text-sm text-gray-500 mt-2 text-center">
+      Search by email address or date (e.g. john@example.com or 25.12)
+    </p>
+  </div>
+
+  <div id="orders">
+    <% if @orders.empty? %>
+      <% if @search_performed && @confirmed_search %>
+        <div class="flex flex-col items-center justify-center min-h-[50vh]">
+          <svg class="w-32 h-32 text-gray-400 animate fade-in mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="No matches icon">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <p class="text-gray-500 text-lg mb-6 text-center animate-fade-in-down">No matches found for your search.</p>
+          <%= link_to "Back to all orders", orders_path, class: "px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm animate-fade-in-up" %>
+        </div>
+      <% else %>
+        <div class="flex flex-col items-center justify-center min-h-[50vh]">
+          <svg class="w-32 h-32 text-gray-400 animate-fade-in mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label="Empty orders icon">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14V6a2 2 0 00-2-2H7a2 2 0 00-2 2v8m14 0H5m0 0v4a2 2 0 002 2h10a2 2 0 002-2v-4m-4-2H9"></path>
+          </svg>
+          <p class="text-gray-500 text-lg mb-6 text-center animate-fade-in-down">Looks like you haven't placed any orders yet.</p>
+          <%= link_to "Back to catalog", root_path, class: "px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm animate-fade-in-up" %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <%= render @orders %>
+      </div>
+    <% end %>
+  </div>
 </div>
-
-<style>
-  @keyframes fade-in-down {
-    0% { opacity: 0; transform: translateY(-10px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes fade-in-up {
-    0% { opacity: 0; transform: translateY(10px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-</style>
