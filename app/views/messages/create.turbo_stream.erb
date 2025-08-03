@@ -1,0 +1,18 @@
+<!-- app/views/messages/create.turbo_stream.erb -->
+<%= turbo_stream.append "messages" do %>
+  <%= render "messages/message", message: @message %>
+<% end %>
+
+<%= turbo_stream.replace "message_form_#{@chat.id}" do %>
+  <%= render "messages/form", message: Message.new, chat: @chat %>
+<% end %>
+
+<% unless @message.admin_message? %>
+  <%= turbo_stream.replace "chat_#{@chat.id}_preview" do %>
+    <%= render "chats/chat_preview", chat: @chat, is_admin: true %>
+  <% end %>
+<% end %>
+
+<%= turbo_stream.replace "unread_count_#{@chat.id}" do %>
+  <%= render "chats/unread_count", chat: @chat, current_user: current_user %>
+<% end %>

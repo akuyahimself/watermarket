@@ -1,0 +1,31 @@
+<div class="bg-white">
+  <%= form_with model: [chat, message], local: false,
+      data: { 
+        controller: "chat-form", 
+        action: "submit->chat-form#submit", 
+        chat_form_target: "form", 
+        turbo: true 
+      },
+      id: "message_form_#{chat.id}", 
+      class: "flex items-center space-x-3" do |f| %>
+    
+    <div class="flex-1 relative">
+      <%= f.text_area :content, 
+          placeholder: "Type your message...", 
+          rows: 1,
+          class: "block w-full resize-none border border-gray-200 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 text-sm bg-gray-50 transition-all duration-200 shadow-sm min-h-[44px]",
+          data: { 
+            chat_form_target: "input", 
+            action: "keydown->chat-form#handleKeydown input->chat-form#autoResize" 
+          } %>
+    </div>
+    
+    <button type="submit"
+            class="flex-shrink-0 inline-flex items-center justify-center w-11 h-11 bg-green-600 hover:bg-green-700 text-white font-medium rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
+            data-chat-form-target="submit">
+      <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+      </svg>
+    </button>
+  <% end %>
+</div>

@@ -1,0 +1,11 @@
+<%= turbo_stream.replace "chats_list" do %>
+  <% @chats.each do |chat| %>
+    <%= render 'chat_preview', chat: chat %>
+  <% end %>
+  
+  <% if @chats.empty? %>
+    <div class="p-4 text-center text-gray-500">
+      <p>No chats found</p>
+    </div>
+  <% end %>
+<% end %>
