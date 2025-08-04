@@ -1,0 +1,23 @@
+<!-- app/views/support_conversations/_conversation_preview.html.erb -->
+<%= link_to support_conversation_path(conversation), 
+            class: "block hover:bg-gray-100 transition duration-200 border-b border-gray-200",
+            id: "conversation_#{conversation.id}_preview",
+            data: { turbo_frame: "_top" } do %>
+  <div class="px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center space-x-4 flex-1 min-w-0">
+      <div class="h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+        <span class="text-base font-medium text-white"><%= conversation.user.name.first.upcase %></span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between">
+          <p class="text-base font-medium text-gray-900 truncate"><%= conversation.user.name %></p>
+          <p class="text-sm text-gray-500"><%= time_ago_in_words_short(conversation.last_message_at) %></p>
+        </div>
+        <p class="text-sm text-gray-600 truncate mt-1"><%= conversation_last_message_preview(conversation) %></p>
+      </div>
+    </div>
+    <div class="flex-shrink-0 ml-4" id="unread_count_<%= conversation.id %>">
+      <%= render 'support_conversations/unread_count', conversation: conversation, is_admin: is_admin %>
+    </div>
+  </div>
+<% end %>

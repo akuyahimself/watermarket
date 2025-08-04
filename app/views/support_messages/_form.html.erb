@@ -1,12 +1,13 @@
+<!-- app/views/support_messages/_form.html.erb -->
 <div class="bg-white">
-  <%= form_with model: [chat, message], local: false,
+  <%= form_with model: [conversation, message], local: false,
       data: { 
         controller: "chat-form", 
         action: "submit->chat-form#submit", 
         chat_form_target: "form", 
         turbo: true 
       },
-      id: "message_form_#{chat.id}", 
+      id: "message_form_#{conversation.id}", 
       class: "flex items-center space-x-3" do |f| %>
     
     <div class="flex-1 relative">

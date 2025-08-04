@@ -1,0 +1,17 @@
+<!-- app/views/support_messages/_support_message.html.erb -->
+<div class="flex <%= support_message.admin_message? ? 'justify-start' : 'justify-end' %> animate-fade-in" 
+     id="message_<%= support_message.id %>">
+  <div class="min-w-[200px] max-w-xs lg:max-w-md px-4 py-2 rounded-lg <%= support_message.admin_message? ? 'bg-gray-200 text-gray-900' : 'bg-blue-500 text-white' %>">
+    <div class="flex items-center justify-between mb-1">
+      <span class="text-xs font-medium">
+        <%= support_message.user.name %>
+      </span>
+      <span class="text-xs <%= support_message.admin_message? ? 'text-gray-500' : 'text-blue-100' %>">
+        <%= message_time_format(support_message.created_at) %>
+      </span>
+    </div>
+    <p class="text-sm">
+      <%= support_message.content %>
+    </p>
+  </div>
+</div>

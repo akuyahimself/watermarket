@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  get "support_messages/create"
+  get "support_conversations/index"
+  get "support_conversations/show"
   devise_for :users, controllers: { sessions: "users/sessions" }
 
   get "/orders/success", to: "orders#success", as: :success_orders
@@ -18,6 +21,10 @@ Rails.application.routes.draw do
     member do
       get :button
     end
+  end
+
+  resources :support_conversations, only: [ :index, :show ] do
+    resources :support_messages, only: [ :create ]
   end
 
   root "store#index", as: "root"

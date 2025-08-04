@@ -1,0 +1,18 @@
+<!-- app/views/support_messages/create.turbo_stream.erb -->
+<%= turbo_stream.append "messages" do %>
+  <%= render "support_messages/support_message", support_message: @message %>
+<% end %>
+
+<%= turbo_stream.replace "message_form_#{@conversation.id}" do %>
+  <%= render "support_messages/form", message: SupportMessage.new, conversation: @conversation %>
+<% end %>
+
+<% unless @message.admin_message? %>
+  <%= turbo_stream.replace "conversation_#{@conversation.id}_preview" do %>
+    <%= render "support_conversations/conversation_preview", conversation: @conversation, is_admin: true %>
+  <% end %>
+<% end %>
+
+<%= turbo_stream.replace "unread_count_#{@conversation.id}" do %>
+  <%= render "support_conversations/unread_count", conversation: @conversation, is_admin: current_user.admin? %>
+<% end %>

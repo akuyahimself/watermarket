@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  last_message_at: 2025-08-03 17:29:28
+  admin_unread_count: 1
+  user_unread_count: 1
+
+two:
+  user: two
+  last_message_at: 2025-08-03 17:29:28
+  admin_unread_count: 1
+  user_unread_count: 1

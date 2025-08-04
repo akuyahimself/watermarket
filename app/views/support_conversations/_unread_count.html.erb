@@ -1,4 +1,5 @@
-<% unread_count = is_admin ? chat.unread_count_for_admin : chat.unread_count_for_user %>
+<!-- app/views/support_conversations/_unread_count.html.erb -->
+<% unread_count = is_admin ? conversation.unread_count_for_admin : conversation.unread_count_for_user %>
 <% if unread_count > 0 %>
   <span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-red-500 text-xs font-medium text-white animate-pulse">
     <%= unread_count %>
