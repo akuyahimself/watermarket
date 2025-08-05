@@ -1,5 +1,6 @@
 // app/javascript/controllers/chat_messages_controller.js
 import { Controller } from "@hotwired/stimulus"
+import { subscribeToConversation, unsubscribeFromConversation } from "channels/support_conversation_channel"
 
 export default class extends Controller {
   static targets = ["container"]
@@ -7,6 +8,16 @@ export default class extends Controller {
 
   connect() {
     this.scrollToBottom()
+    
+    if (this.chatIdValue) {
+      this.subscription = subscribeToConversation(this.chatIdValue)
+    }
+  }
+
+  disconnect() {
+    if (this.chatIdValue) {
+      unsubscribeFromConversation(this.chatIdValue)
+    }
   }
 
   containerTargetConnected() {

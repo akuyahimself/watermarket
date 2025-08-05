@@ -8,6 +8,7 @@ class SupportMessage < ApplicationRecord
   scope :recent, -> { order(:created_at) }
 
   after_create :update_conversation_counters
+  after_create :broadcast_message
 
   def admin_message?
     is_from_admin
@@ -24,5 +25,34 @@ class SupportMessage < ApplicationRecord
     else
       conversation.increment_admin_unread!
     end
+  end
+
+  def broadcast_message
+    # Broadcast to the conversation channel
+    ActionCable.server.broadcast(
+      "support_conversation_#{support_conversation.id}",
+      {
+        type: "message",
+        html: ApplicationController.render(
+          partial: "support_messages/support_message",
+          locals: { support_message: self }
+        )
+      }
+    )
+
+    ActionCable.server.broadcast(
+      "support_conversation_#{support_conversation.id}",
+      {
+        type: "unread_update",
+        html: ApplicationController.render(
+          partial: "support_conversations/unread_count",
+          locals: {
+            conversation: support_conversation,
+            is_admin: !is_from_admin
+          }
+        ),
+        conversation_id: support_conversation.id
+      }
+    )
   end
 end
