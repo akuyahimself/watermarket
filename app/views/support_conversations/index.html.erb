@@ -1,6 +1,5 @@
-<!-- app/views/support_conversations/index.html.erb -->
-<div class="flex h-screen bg-gray-50 overflow-hidden w-full" data-controller="chat-interface">
-  <div class="w-80 bg-white border-r border-gray-200 flex flex-col shadow-lg flex-shrink-0">
+<div class="flex h-[calc(100vh-5rem)] bg-gray-50 overflow-hidden w-full" data-controller="chat-interface">
+  <div class="w-80 bg-white border-r border-gray-200 flex flex-col flex-shrink-0">
     <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-green-50 to-emerald-50">
       <h1 class="text-2xl font-bold text-gray-900 mb-4 flex items-center">
         <div class="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center mr-3 animate-pulse-green">
@@ -49,7 +48,7 @@
     </div>
   </div>
 
-  <div class="flex-1 flex flex-col bg-white relative overflow-hidden">
+  <div class="flex-1 flex flex-col bg-white">
     <% if @current_conversation %>
       <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-white to-gray-50 shadow-sm">
         <div class="flex items-center justify-between">
@@ -76,12 +75,12 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-6 bg-gray-50" data-controller="chat-messages" data-chat-messages-chat-id-value="<%= @current_conversation.id %>">
-          <div id="messages" data-chat-messages-target="container" class="space-y-4 max-w-4xl mx-auto">
-            <%= render @messages %>
-          </div>
-</div>
+        <div id="messages" data-chat-messages-target="container" class="space-y-4 max-w-4xl mx-auto">
+          <%= render @messages %>
+        </div>
+      </div>
 
-      <div class="bg-white border-t border-gray-100 p-6 shadow-lg" style="margin-left: 0;">
+      <div class="bg-white border-t border-gray-100 p-4 flex-shrink-0">
         <%= render 'support_messages/form', message: @message, conversation: @current_conversation %>
       </div>
     <% else %>
