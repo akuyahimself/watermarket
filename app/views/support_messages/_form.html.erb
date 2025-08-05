@@ -3,7 +3,7 @@
   <%= form_with model: [conversation, message], local: false,
       data: { 
         controller: "chat-form", 
-        action: "submit->chat-form#submit", 
+        action: "submit->chat-form#submit turbo:submit-end->chat-form#resetForm", 
         chat_form_target: "form", 
         turbo: true 
       },

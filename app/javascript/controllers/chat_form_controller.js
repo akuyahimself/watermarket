@@ -31,4 +31,10 @@ export default class extends Controller {
     const newHeight = Math.min(textarea.scrollHeight, 120) // max height of ~3 lines
     textarea.style.height = newHeight + 'px'
   }
+
+  resetForm() {
+    this.formTarget.reset()
+    this.submitTarget.disabled = false
+    this.autoResize()
+  }
 }
