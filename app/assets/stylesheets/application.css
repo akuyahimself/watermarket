@@ -154,3 +154,62 @@ input[type="password"]::-ms-reveal {
 .overflow-y-auto::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+.phone-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.phone-modal-backdrop.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.phone-modal-backdrop.hidden {
+  display: none !important;
+}
+
+.phone-modal-content {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  border: 1px solid #f3f4f6;
+  overflow: hidden;
+  width: 100%;
+  max-width: 28rem;
+  transform: scale(0.95);
+  transition: transform 0.3s ease;
+}
+
+.phone-modal-backdrop.show .phone-modal-content {
+  transform: scale(1);
+}
+
+/* phone button ring animation */
+@keyframes phone-ring {
+  0%, 10%, 20%, 30%, 90%, 100% {
+    transform: rotate(0deg);
+  }
+  5%, 15%, 25% {
+    transform: rotate(-10deg);
+  }
+  7.5%, 17.5%, 27.5% {
+    transform: rotate(10deg);
+  }
+}
+
+.phone-ring {
+  animation: phone-ring 2s ease-in-out 8s infinite;
+}

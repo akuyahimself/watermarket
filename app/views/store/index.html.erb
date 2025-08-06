@@ -1,3 +1,4 @@
+<!-- app/views/store/index.html.erb -->
 <% content_for :title, "Products" %>
 <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" data-controller="cart products-refresh">
   <div class="flex justify-between items-center mb-8">
@@ -18,6 +19,11 @@
         <%= render partial: "carts/cart", locals: { cart: @cart } %>
       </div>
     </div>
+  </div>
+
+  <div data-controller="phone">
+    <%= render partial: "shared/phone_button" %>
+    <%= render partial: "shared/phone_modal" %>
   </div>
   
   <% if @products.any? %>
