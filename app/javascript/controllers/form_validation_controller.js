@@ -26,18 +26,18 @@ export default class extends Controller {
     const form = this.formTarget
     const submitButton = event.target
     const isProfileContext = this.contextValue === "profile"
+    const isPhoneContext = this.contextValue === "phone"
 
-    // clear previous errors
     form.querySelectorAll('.error-message').forEach(error => error.remove())
 
-    if (isProfileContext) {
+    if (isProfileContext || isPhoneContext) {
       submitButton.disabled = true
       submitButton.innerHTML = `
         <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
-        Updating...
+        ${isProfileContext ? 'Updating...' : 'Submitting...'}
       `
     }
 
@@ -84,7 +84,7 @@ export default class extends Controller {
       }
     }
 
-    // password and confirmation (opti onal in profile context)
+    // password and confirmation (optional in profile context)
     const passwordField = form.querySelector('[name*="password"]:not([name*="current"])')
     const confirmField = form.querySelector('[name*="password_confirmation"]')
     if (passwordField && confirmField && passwordField.value.trim()) {
@@ -110,19 +110,19 @@ export default class extends Controller {
     }
 
     if (!isValid) {
-      if (isProfileContext) {
+      if (isProfileContext || isPhoneContext) {
         submitButton.disabled = false
-        submitButton.innerHTML = 'Update Profile'
+        submitButton.innerHTML = isProfileContext ? 'Update Profile' : 'Request Callback'
         this.showNotification('Please fix the errors below', 'error')
       } else {
-        // atore errors and submission time in sessionStorage for signup/login
+        // Store errors and submission time in sessionStorage for signup/login
         sessionStorage.setItem(`formErrors_${this.contextValue}`, JSON.stringify(errors))
         sessionStorage.setItem(`submissionTime_${this.contextValue}`, Date.now().toString())
         form.submit()
       }
     } else {
-      // clear errors from sessionStorage if valid
-      if (!isProfileContext) {
+      // Clear errors from sessionStorage if valid
+      if (!isProfileContext && !isPhoneContext) {
         sessionStorage.removeItem(`formErrors_${this.contextValue}`)
         sessionStorage.removeItem(`submissionTime_${this.contextValue}`)
       }
@@ -146,14 +146,12 @@ export default class extends Controller {
         }
       })
     } else {
-      // clear stale errors
       sessionStorage.removeItem(`formErrors_${this.contextValue}`)
       sessionStorage.removeItem(`submissionTime_${this.contextValue}`)
     }
   }
 
   showError(field, message) {
-    // find the form-group (parent of the relative(!) container)
     const formGroup = field.closest('.form-group')
     const existingError = formGroup.querySelector('.error-message')
     if (existingError) {

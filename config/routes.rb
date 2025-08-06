@@ -14,8 +14,8 @@ Rails.application.routes.draw do
   end
 
   resources :line_items
-
   resources :carts
+  resources :call_requests, only: [ :create ]
 
   resources :products do
     member do
@@ -25,6 +25,14 @@ Rails.application.routes.draw do
 
   resources :support_conversations, only: [ :index, :show ] do
     resources :support_messages, only: [ :create ]
+  end
+
+  namespace :admin do
+    resources :call_requests, only: [ :index ] do
+      member do
+        patch :mark_as_done
+      end
+    end
   end
 
   root "store#index", as: "root"

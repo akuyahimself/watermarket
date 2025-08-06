@@ -1,0 +1,67 @@
+<!-- app/views/admin/call_requests/index.html.erb -->
+<div class="space-y-8">
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Pending Call Requests</h2>
+    
+    <% if @pending_requests.any? %>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone Number</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Requested At</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% @pending_requests.each do |request| %>
+              <tr id="call_request_<%= request.id %>" class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <%= request.phone_number %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <%= request.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                    Pending
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <%= button_to "Mark as Done", mark_as_done_admin_call_request_path(request), 
+                                method: :patch,
+                                data: { turbo_method: :patch, turbo: true },
+                                class: "bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="text-center py-8">
+        <div class="text-gray-400 text-lg mb-2">📞</div>
+        <p class="text-gray-600">No pending call requests</p>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4">Recently Completed</h2>
+    <div id="completed_requests" class="space-y-2">
+      <% if @done_requests.any? %>
+        <% @done_requests.each do |request| %>
+          <div class="flex justify-between items-center py-2 px-4 bg-gray-50 rounded" id="completed_request_<%= request.id %>">
+            <span class="text-sm font-medium text-gray-900"><%= request.phone_number %></span>
+            <span class="text-xs text-gray-500">
+              Completed <%= time_ago_in_words(request.updated_at) %> ago
+            </span>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="text-gray-600 text-sm">No completed requests yet</p>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+# app/controllers/call_requests_controller.rb
+class CallRequestsController < ApplicationController
+  def create
+    @call_request = CallRequest.new(call_request_params)
+
+    respond_to do |format|
+      if @call_request.save
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.replace(
+              "phone_modal",
+              partial: "shared/phone_modal",
+              locals: { notice: "Thank you! We'll call you back in 5 minutes." }
+            ),
+            turbo_stream.append("phone_modal", content: "<div data-action='click->phone#hide' id='auto-close'></div>")
+          ]
+        end
+        format.html { redirect_to root_path, notice: "Thank you! We'll call you back in 5 minutes." }
+      else
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace(
+            "phone_modal",
+            partial: "shared/phone_modal",
+            locals: { call_request: @call_request }
+          )
+        end
+        format.html do
+          render partial: "shared/phone_modal", locals: { call_request: @call_request }, status: :unprocessable_entity
+        end
+      end
+    end
+  end
+
+  private
+
+  def call_request_params
+    params.require(:call_request).permit(:phone_number)
+  end
+end
