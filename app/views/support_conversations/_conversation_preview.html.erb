@@ -11,7 +11,7 @@
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between">
           <p class="text-base font-medium text-gray-900 truncate"><%= conversation.user.name %></p>
-          <p class="text-sm text-gray-500"><%= time_ago_in_words_short(conversation.last_message_at) %></p>
+          <p class="text-sm text-gray-500"><%= conversation.last_message_at ? time_ago_in_words_short(conversation.last_message_at) : "" %></p>
         </div>
         <p class="text-sm text-gray-600 truncate mt-1"><%= conversation_last_message_preview(conversation) %></p>
       </div>

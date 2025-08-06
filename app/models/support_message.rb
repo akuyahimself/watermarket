@@ -28,7 +28,7 @@ class SupportMessage < ApplicationRecord
   end
 
   def broadcast_message
-    # Broadcast to the conversation channel
+    # Broadcast new message
     ActionCable.server.broadcast(
       "support_conversation_#{support_conversation.id}",
       {
@@ -40,12 +40,29 @@ class SupportMessage < ApplicationRecord
       }
     )
 
+    # Broadcast unread count update
     ActionCable.server.broadcast(
       "support_conversation_#{support_conversation.id}",
       {
         type: "unread_update",
         html: ApplicationController.render(
           partial: "support_conversations/unread_count",
+          locals: {
+            conversation: support_conversation,
+            is_admin: !is_from_admin
+          }
+        ),
+        conversation_id: support_conversation.id
+      }
+    )
+
+    # Broadcast conversation preview update
+    ActionCable.server.broadcast(
+      "support_conversation_#{support_conversation.id}",
+      {
+        type: "preview_update",
+        html: ApplicationController.render(
+          partial: "support_conversations/conversation_preview",
           locals: {
             conversation: support_conversation,
             is_admin: !is_from_admin
