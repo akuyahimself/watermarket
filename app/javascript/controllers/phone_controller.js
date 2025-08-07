@@ -5,10 +5,26 @@ export default class extends Controller {
 
   connect() {
     console.log("🛠️ Phone controller connected")
-    // hide modal unless opened by button or recent form submission
     const isOpened = sessionStorage.getItem("phoneModalOpened") === "true";
     const isRecent = this.isRecentSubmission();
     if (!isOpened && !isRecent) {
+      this.hideImmediately();
+    }
+
+    document.addEventListener("turbo:load", this.handleTurboLoad.bind(this));
+  }
+
+  disconnect() {
+    document.removeEventListener("turbo:load", this.handleTurboLoad.bind(this));
+  }
+
+  handleTurboLoad() {
+    console.log("📞 Handling turbo:load event")
+    const isRecent = this.isRecentSubmission();
+    if (!isRecent) {
+      console.log("📞 Clearing modal state on navigation")
+      sessionStorage.removeItem("phoneModalOpened");
+      sessionStorage.removeItem("phoneModalSubmissionTime");
       this.hideImmediately();
     }
   }
