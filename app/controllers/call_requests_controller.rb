@@ -1,16 +1,18 @@
 class CallRequestsController < ApplicationController
   def create
     @call_request = CallRequest.new(call_request_params)
+    logger.info "📞 Processing CallRequestsController#create as #{request.format}"
 
     respond_to do |format|
       if @call_request.save
-        logger.info "✅ CallRequest created, broadcasting to call_requests_admin"
+        logger.info "✅ CallRequest created successfully: #{@call_request.id}"
         format.turbo_stream do
+          logger.info "📡 Rendering Turbo Stream response with success message"
           render turbo_stream: [
             turbo_stream.replace(
               "phone_modal",
               partial: "shared/phone_modal",
-              locals: { notice: "Thank you! We'll call you back in 5 minutes." }
+              locals: { call_success_message: "Thank you! We'll call you back in 5 minutes." }
             ),
             turbo_stream.append(
               "phone_modal",
@@ -18,10 +20,14 @@ class CallRequestsController < ApplicationController
             )
           ]
         end
-        format.html { redirect_to root_path, notice: "Thank you! We'll call you back in 5 minutes." }
+        format.html do
+          logger.info "🔗 Redirecting to root_path with flash[:call_success]"
+          redirect_to root_path, flash: { call_success: "Thank you! We'll call you back in 5 minutes." }
+        end
       else
-        logger.info "❌ CallRequest failed to save: #{@call_request.errors.full_messages}"
+        logger.info "❌ CallRequest failed: #{@call_request.errors.full_messages}"
         format.turbo_stream do
+          logger.info "📡 Rendering Turbo Stream with error"
           render turbo_stream: [
             turbo_stream.replace(
               "phone_modal",
@@ -35,6 +41,7 @@ class CallRequestsController < ApplicationController
           ]
         end
         format.html do
+          logger.info "📄 Rendering modal directly with errors"
           render partial: "shared/phone_modal", locals: { call_request: @call_request }, status: :unprocessable_entity
         end
       end

@@ -1,4 +1,4 @@
-<!-- app/views/shared/_phone_modal.html.erb -->
+<% logger.info "📞 Rendering phone_modal, call_success_message: #{local_assigns[:call_success_message].inspect}, flash[:call_success]: #{flash[:call_success].inspect}" %>
 <div id="phone_modal" class="phone-modal-backdrop show" 
      data-phone-target="modal" 
      data-action="click->phone#closeOnOutsideClick">
@@ -14,13 +14,13 @@
     </div>
 
     <div class="p-6 space-y-6">
-      <% if defined?(notice) && notice.present? %>
+      <% if local_assigns[:call_success_message].present? || flash[:call_success].present? %>
         <div class="bg-green-50 border-l-4 border-green-400 rounded-r-lg p-4 mb-6 animate-fade-in" role="alert">
-          <p class="text-sm text-green-800"><%= notice %></p>
+          <p class="text-sm text-green-800"><%= local_assigns[:call_success_message] || flash[:call_success] %></p>
         </div>
       <% end %>
 
-      <% if defined?(call_request) && call_request&.errors&.any? %>
+      <% if local_assigns[:call_request]&.errors&.any? %>
         <div class="bg-red-50 border-l-4 border-red-400 rounded-r-lg p-4 mb-6 animate-fade-in" role="alert">
           <div class="flex items-center">
             <svg class="w-5 h-5 text-red-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
@@ -29,7 +29,7 @@
             <p class="font-semibold text-red-800">Please fix the following errors:</p>
           </div>
           <ul class="list-disc list-inside mt-2 text-red-700">
-            <% call_request.errors.full_messages.each do |message| %>
+            <% local_assigns[:call_request].errors.full_messages.each do |message| %>
               <li class="text-sm"><%= message %></li>
             <% end %>
           </ul>
@@ -43,9 +43,9 @@
             <%= f.text_field :phone_number, 
                             autocomplete: "tel",
                             required: true,
-                            value: (call_request&.phone_number if defined?(call_request)) || (current_user.phone_number if user_signed_in? && current_user.phone_number.present?),
+                            value: local_assigns[:call_request]&.phone_number || (current_user.phone_number if user_signed_in? && current_user.phone_number.present?),
                             data: { input_focus_target: "input", validate_realtime: true },
-                            class: "w-full px-4 py-3 border-2 #{defined?(call_request) && call_request&.errors&.key?(:phone_number) ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'} rounded-xl bg-gray-50 focus:bg-white focus:outline-none transition-all duration-200 text-gray-900 placeholder-gray-500 pr-12",
+                            class: "w-full px-4 py-3 border-2 #{local_assigns[:call_request]&.errors&.key?(:phone_number) ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-emerald-500'} rounded-xl bg-gray-50 focus:bg-white focus:outline-none transition-all duration-200 text-gray-900 placeholder-gray-500 pr-12",
                             placeholder: "Enter your phone number" %>
             <div class="absolute inset-y-0 right-0 flex items-center pr-3">
               <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
