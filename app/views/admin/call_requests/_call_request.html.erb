@@ -1,0 +1,20 @@
+<!-- app/views/admin/call_requests/_call_request.html.erb -->
+<tr id="call_request_<%= request.id %>" class="hover:bg-gray-50">
+  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+    <%= request.phone_number %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+    <%= request.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap">
+    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+      Pending
+    </span>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+    <%= button_to "Mark as Done", mark_as_done_admin_call_request_path(request), 
+                  method: :patch,
+                  data: { turbo_method: :patch, turbo: true },
+                  class: "bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200" %>
+  </td>
+</tr>

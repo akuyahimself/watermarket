@@ -5,6 +5,7 @@ class CallRequestsController < ApplicationController
 
     respond_to do |format|
       if @call_request.save
+        logger.info "✅ CallRequest created, broadcasting to call_requests_admin"
         format.turbo_stream do
           render turbo_stream: [
             turbo_stream.replace(
@@ -17,6 +18,7 @@ class CallRequestsController < ApplicationController
         end
         format.html { redirect_to root_path, notice: "Thank you! We'll call you back in 5 minutes." }
       else
+        logger.info "❌ CallRequest failed to save: #{@call_request.errors.full_messages}"
         format.turbo_stream do
           render turbo_stream: turbo_stream.replace(
             "phone_modal",
