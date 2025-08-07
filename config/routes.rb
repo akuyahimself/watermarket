@@ -25,6 +25,9 @@ Rails.application.routes.draw do
 
   resources :support_conversations, only: [ :index, :show ] do
     resources :support_messages, only: [ :create ]
+    member do
+      delete :clear
+    end
   end
 
   namespace :admin do

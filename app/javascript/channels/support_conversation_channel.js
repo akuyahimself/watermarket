@@ -1,5 +1,4 @@
-// app/javascript/channels/support_conversation_channel.js
-import consumer from "channels/consumer" // Revert to original import
+import consumer from "channels/consumer"
 
 const supportConversationChannels = {}
 
@@ -36,15 +35,23 @@ export function subscribeToConversation(conversationId) {
       received(data) {
         console.log('📩 Received data:', data)
         
-        if (data.type === 'message') {
-          this.handleNewMessage(data.html)
-        } else if (data.type === 'unread_update') {
-          this.handleUnreadUpdate(data.html, data.conversation_id)
-        } else if (data.type === 'preview_update') {
-          console.log(`🖼️ Attempting to handle preview update for conversation ${data.conversation_id}`)
-          this.handlePreviewUpdate(data.html, data.conversation_id)
-        } else {
-          console.log(`⚠️ Unknown data type received: ${data.type}`)
+        switch (data.type) {
+          case 'message':
+            this.handleNewMessage(data.html)
+            break
+          case 'unread_update':
+            this.handleUnreadUpdate(data.html, data.conversation_id)
+            break
+          case 'preview_update':
+            console.log(`🖼️ Attempting to handle preview update for conversation ${data.conversation_id}`)
+            this.handlePreviewUpdate(data.html, data.conversation_id)
+            break
+          case 'clear_chat':
+            console.log(`🧹 Handling clear chat for conversation ${data.conversation_id}`)
+            this.handleClearChat(data.conversation_id)
+            break
+          default:
+            console.log(`⚠️ Unknown data type received: ${data.type}`)
         }
       },
 
@@ -61,7 +68,7 @@ export function subscribeToConversation(conversationId) {
       },
 
       handleUnreadUpdate(html, conversationId) {
-        console.log('🔔 Handling unread update for conversation', conversationId)
+        console.log('� Bellamy Handling unread update for conversation', conversationId)
         const unreadElement = document.getElementById(`unread_count_${conversationId}`)
         if (unreadElement) {
           unreadElement.innerHTML = html
@@ -74,11 +81,29 @@ export function subscribeToConversation(conversationId) {
       handlePreviewUpdate(html, conversationId) {
         console.log('🖼️ Handling preview update for conversation', conversationId)
         const previewElement = document.getElementById(`conversation_${conversationId}_preview`)
+        const conversationsList = document.getElementById('admin_conversations') // Match ID from view
         if (previewElement) {
           previewElement.outerHTML = html
           console.log('✅ Conversation preview updated')
+        } else if (conversationsList) {
+          conversationsList.insertAdjacentHTML('afterbegin', html)
+          console.log('✅ Conversation preview appended')
         } else {
-          console.log('❌ Conversation preview element not found for ID', `conversation_${conversationId}_preview`)
+          console.log('❌ Conversations list not found')
+        }
+      },
+
+      handleClearChat(conversationId) {
+        console.log('🧹 Clearing chat for conversation', conversationId)
+        const previewElement = document.getElementById(`conversation_${conversationId}_preview`)
+        if (previewElement) {
+          previewElement.remove()
+          console.log('✅ Conversation preview removed')
+        }
+        const messagesContainer = document.getElementById('messages')
+        if (messagesContainer) {
+          messagesContainer.innerHTML = ''
+          console.log('✅ Messages container cleared')
         }
       }
     }

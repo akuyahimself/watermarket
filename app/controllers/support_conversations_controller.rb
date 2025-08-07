@@ -1,6 +1,7 @@
 class SupportConversationsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_conversation, only: [ :show ]
+  before_action :set_conversation, only: [ :show, :clear ]
+  before_action :ensure_admin, only: [ :clear ]
 
   def index
     if current_user.admin?
@@ -47,6 +48,24 @@ class SupportConversationsController < ApplicationController
     end
   end
 
+  def clear
+    @conversation.support_messages.destroy_all
+    @conversation.update!(last_message_at: nil, admin_unread_count: 0, user_unread_count: 0)
+
+    ActionCable.server.broadcast(
+      "support_conversation_#{@conversation.id}",
+      {
+        type: "clear_chat",
+        conversation_id: @conversation.id
+      }
+    )
+
+    respond_to do |format|
+      format.html { redirect_to support_conversations_path, notice: "Chat cleared successfully" }
+      format.turbo_stream { redirect_to support_conversations_path, notice: "Chat cleared successfully" }
+    end
+  end
+
   private
 
   def set_conversation
@@ -56,5 +75,9 @@ class SupportConversationsController < ApplicationController
       @conversation = current_user.support_conversation ||
                      current_user.create_support_conversation!
     end
+  end
+
+  def ensure_admin
+    redirect_to root_path, alert: "Access denied" unless current_user.admin?
   end
 end
