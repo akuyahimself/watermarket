@@ -47,4 +47,20 @@ module ApplicationHelper
       time.strftime("%d/%m %H:%M")
     end
   end
+
+  def total_admin_unread_messages
+    SupportConversation.with_messages.active.sum(:admin_unread_count)
+  end
+
+  def pending_orders_count
+    base_orders = if current_user&.admin?
+                    Order.all
+    elsif current_user
+                    Order.where(user_id: current_user.id)
+                         .or(Order.where(email: current_user.email, user_id: nil))
+    else
+                    Order.where(session_id: session.id.to_s)
+    end
+    base_orders.where(status: 0).count
+  end
 end
