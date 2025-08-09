@@ -19,7 +19,7 @@ class CallRequest < ApplicationRecord
         type: "call_request",
         html: ApplicationController.render(
           partial: "admin/call_requests/call_request",
-          locals: { request: self }
+          locals: { request: self, index: 0 }
         )
       }
     )

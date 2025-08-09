@@ -1,5 +1,5 @@
-// app/javascript/controllers/admin_call_requests_controller.js
 import { Controller } from "@hotwired/stimulus"
+import consumer from "channels/consumer"
 
 export default class extends Controller {
   static targets = [
@@ -11,6 +11,8 @@ export default class extends Controller {
   ]
 
   connect() {
+    console.log("🛠️ CallRequests controller connected")
+    
     this.expanded = false
     this.animateInitialRows()
     this.refreshUI()
@@ -22,6 +24,37 @@ export default class extends Controller {
         }
       }
     })
+
+    this.subscription = consumer.subscriptions.create(
+      "CallRequestsChannel",
+      {
+        initialized() {
+          console.log("🛠️ Initializing CallRequests subscription")
+        },
+
+        connected() {
+          console.log("✅ Connected to CallRequestsChannel")
+        },
+
+        disconnected() {
+          console.log("❌ Disconnected from CallRequestsChannel")
+        },
+
+        rejected() {
+          console.log("🚫 CallRequests subscription rejected")
+        },
+
+        received: (data) => {
+          console.log("📩 Received call request data:", data)
+          
+          if (data.type === "call_request") {
+            this.handleNewCallRequest(data.html)
+          } else {
+            console.log("⚠️ Unknown data type received:", data.type)
+          }
+        }
+      }
+    )
   }
 
   animateInitialRows() {
@@ -187,5 +220,90 @@ export default class extends Controller {
     if (icon) {
       icon.style.transform = 'scale(1) rotate(0deg)'
     }
+  }
+
+  handleNewCallRequest(html) {
+    console.log("📝 Handling new call request")
+    const container = document.getElementById("pending_call_requests")
+    
+    if (container) {
+      if (container.tagName === "TBODY") {
+        container.insertAdjacentHTML("afterbegin", html)
+        console.log("✅ Call request appended to tbody")
+        const newRow = container.firstElementChild
+        newRow.style.opacity = '0'
+        newRow.style.transform = 'translateY(-20px)'
+        setTimeout(() => {
+          newRow.style.transition = 'all 0.5s ease-out'
+          newRow.style.opacity = '1'
+          newRow.style.transform = 'translateY(0)'
+        }, 100)
+        this.refreshUI()
+      } else {
+        const table = `
+          <div class="overflow-hidden rounded-2xl border border-gray-200 shadow-lg">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gradient-to-r from-gray-50 to-gray-100">
+                <tr>
+                  <th class="px-8 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">
+                    <div class="flex items-center">
+                      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                    </svg>
+                    Phone Number
+                  </div>
+                </th>
+                <th class="px-8 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">
+                  <div class="flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Requested At
+                  </div>
+                </th>
+                <th class="px-8 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">
+                  <div class="flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Status
+                  </div>
+                </th>
+                <th class="px-8 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">
+                  <div class="flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    Actions
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-100" id="pending_call_requests" data-admin-call-requests-target="pendingList">
+              ${html}
+            </tbody>
+          </table>
+        </div>
+      `
+      container.outerHTML = table
+      console.log("✅ Replaced empty state with table containing new call request")
+      const newTbody = document.getElementById("pending_call_requests")
+      const newRow = newTbody.firstElementChild
+      newRow.style.opacity = '0'
+      newRow.style.transform = 'translateY(-20px)'
+      setTimeout(() => {
+        newRow.style.transition = 'all 0.5s ease-out'
+        newRow.style.opacity = '1'
+        newRow.style.transform = 'translateY(0)'
+      }, 100)
+      this.refreshUI()
+    }
+  } else {
+    console.log("❌ Pending call requests container not found")
+  }
+  }
+  disconnect() {
+    console.log("📤 Unsubscribing from CallRequestsChannel")
+    this.subscription?.unsubscribe()
   }
 }
