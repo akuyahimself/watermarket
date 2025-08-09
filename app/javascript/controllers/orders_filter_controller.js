@@ -44,7 +44,6 @@ export default class extends Controller {
   }
 
   handleSearchUpdate(event) {
-    // Keep our current status in sync when search updates
     this.currentStatusValue = event.detail.currentStatus || ""
     this.updateButtonText()
   }
@@ -52,18 +51,14 @@ export default class extends Controller {
   applyFilter(status) {
     const url = new URL(window.location)
     
-    // Get current search parameters
     const searchParams = this.getCurrentSearchParams()
     
-    // Clear all filter-related params first
     url.searchParams.delete("filter_status")
     
-    // Set new filter status
     if (status) {
       url.searchParams.set("filter_status", status)
     }
 
-    // Preserve search parameters
     if (searchParams.search) {
       url.searchParams.set("search", searchParams.search)
     } else {
@@ -76,13 +71,11 @@ export default class extends Controller {
       url.searchParams.delete("confirmed_search")
     }
 
-    // Update internal state
     this.currentStatusValue = status
     this.updateButtonText()
 
     console.log("Filter URL:", url.toString())
 
-    // Dispatch event to notify search controller
     document.dispatchEvent(new CustomEvent("filter:updated", {
       detail: {
         currentStatus: status,
@@ -117,7 +110,6 @@ export default class extends Controller {
     })
     .then(html => {
       Turbo.renderStreamMessage(html)
-      // Update browser URL without page reload
       window.history.pushState({}, "", url)
     })
     .catch(error => {
