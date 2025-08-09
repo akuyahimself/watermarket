@@ -3,7 +3,6 @@ import consumer from "channels/consumer"
 
 export default class extends Controller {
   static targets = [
-    "hiddenRow", 
     "toggleButton", 
     "toggleText", 
     "expandIcon", 
@@ -88,7 +87,8 @@ export default class extends Controller {
     this.expandIconTarget.style.transform = "rotate(180deg)"
     this.toggleButtonTarget.classList.add("animate-pulse")
     
-    this.hiddenRowTargets.forEach((row, index) => {
+    const hiddenRows = this.pendingListTarget.querySelectorAll('tr.hidden')
+    hiddenRows.forEach((row, index) => {
       row.style.opacity = '0'
       row.style.transform = 'translateY(-20px)'
       row.classList.remove('hidden')
@@ -112,7 +112,9 @@ export default class extends Controller {
     this.expandIconTarget.style.transform = "rotate(0deg)"
     this.toggleButtonTarget.classList.add("animate-pulse")
     
-    const rowsToHide = [...this.hiddenRowTargets].reverse()
+    const allRows = this.pendingListTarget.querySelectorAll('tr')
+    const rowsToHide = Array.from(allRows).slice(5) // Hide everything after the first 5
+    
     rowsToHide.forEach((row, index) => {
       setTimeout(() => {
         row.style.transition = 'all 0.4s ease-in'
@@ -124,6 +126,13 @@ export default class extends Controller {
           row.style.transform = 'translateY(0)'
         }, 400)
       }, index * 60)
+    })
+
+    const firstFiveRows = Array.from(allRows).slice(0, 5)
+    firstFiveRows.forEach((row) => {
+      row.classList.remove('hidden')
+      row.style.opacity = '1'
+      row.style.transform = 'translateY(0)'
     })
 
     setTimeout(() => {
@@ -147,6 +156,12 @@ export default class extends Controller {
       
       setTimeout(() => {
         requestRow.remove()
+        
+        // if not expanded, immediately show next hidden row to maintain 5 visible
+        if (!this.expanded) {
+          this.showNextHiddenRowImmediately()
+        }
+        
         this.refreshUI()
       }, 800)
       
@@ -154,12 +169,30 @@ export default class extends Controller {
     }
   }
 
+  showNextHiddenRowImmediately() {
+    const visibleRows = this.pendingListTarget.querySelectorAll('tr:not(.hidden)')
+    const hiddenRows = this.pendingListTarget.querySelectorAll('tr.hidden')
+    
+    if (visibleRows.length < 5 && hiddenRows.length > 0) {
+      const nextRow = hiddenRows[0]
+      nextRow.style.opacity = '0'
+      nextRow.style.transform = 'translateY(-20px)'
+      nextRow.classList.remove('hidden')
+      
+      setTimeout(() => {
+        nextRow.style.transition = 'all 0.5s ease-out'
+        nextRow.style.opacity = '1'
+        nextRow.style.transform = 'translateY(0)'
+      }, 100)
+    }
+  }
+
   updateRequestCounts() {
-    const remainingRows = this.pendingListTarget.querySelectorAll('tr').length
+    const totalRows = this.pendingListTarget.querySelectorAll('tr').length
     const countElements = document.querySelectorAll('[data-pending-count]')
     
     countElements.forEach(element => {
-      element.textContent = remainingRows
+      element.textContent = totalRows
     })
   }
 
@@ -171,11 +204,30 @@ export default class extends Controller {
   refreshUI() {
     this.updateRequestCounts()
     this.updateToggleText()
-    if (this.pendingListTarget.querySelectorAll('tr').length <= 5) {
+    const totalRows = this.pendingListTarget.querySelectorAll('tr').length
+    
+    // hide toggle button if 5 or fewer total rows
+    if (totalRows <= 5) {
       this.toggleButtonTarget?.classList.add('hidden')
     } else {
       this.toggleButtonTarget?.classList.remove('hidden')
     }
+    
+    // if not expanded, ensure only first 5 rows are visible
+    if (!this.expanded) {
+      this.limitVisibleRows()
+    }
+  }
+
+  limitVisibleRows() {
+    const allRows = this.pendingListTarget.querySelectorAll('tr')
+    allRows.forEach((row, index) => {
+      if (index < 5) {
+        row.classList.remove('hidden')
+      } else {
+        row.classList.add('hidden')
+      }
+    })
   }
 
   showSuccessNotification(requestId) {
@@ -249,59 +301,60 @@ export default class extends Controller {
                     <div class="flex items-center">
                       <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
-                    </svg>
-                    Phone Number
-                  </div>
-                </th>
-                <th class="px-8 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">
-                  <div class="flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    Requested At
-                  </div>
-                </th>
-                <th class="px-8 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">
-                  <div class="flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    Status
-                  </div>
-                </th>
-                <th class="px-8 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">
-                  <div class="flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                    </svg>
-                    Actions
-                  </div>
-                </th>
-              </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-100" id="pending_call_requests" data-admin-call-requests-target="pendingList">
-              ${html}
-            </tbody>
-          </table>
-        </div>
-      `
-      container.outerHTML = table
-      console.log("✅ Replaced empty state with table containing new call request")
-      const newTbody = document.getElementById("pending_call_requests")
-      const newRow = newTbody.firstElementChild
-      newRow.style.opacity = '0'
-      newRow.style.transform = 'translateY(-20px)'
-      setTimeout(() => {
-        newRow.style.transition = 'all 0.5s ease-out'
-        newRow.style.opacity = '1'
-        newRow.style.transform = 'translateY(0)'
-      }, 100)
-      this.refreshUI()
+                      </svg>
+                      Phone Number
+                    </div>
+                  </th>
+                  <th class="px-8 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">
+                    <div class="flex items-center">
+                      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                      Requested At
+                    </div>
+                  </th>
+                  <th class="px-8 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">
+                    <div class="flex items-center">
+                      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                      Status
+                    </div>
+                  </th>
+                  <th class="px-8 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">
+                    <div class="flex items-center">
+                      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                      </svg>
+                      Actions
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-100" id="pending_call_requests" data-admin-call-requests-target="pendingList">
+                ${html}
+              </tbody>
+            </table>
+          </div>
+        `
+        container.outerHTML = table
+        console.log("✅ Replaced empty state with table containing new call request")
+        const newTbody = document.getElementById("pending_call_requests")
+        const newRow = newTbody.firstElementChild
+        newRow.style.opacity = '0'
+        newRow.style.transform = 'translateY(-20px)'
+        setTimeout(() => {
+          newRow.style.transition = 'all 0.5s ease-out'
+          newRow.style.opacity = '1'
+          newRow.style.transform = 'translateY(0)'
+        }, 100)
+        this.refreshUI()
+      }
+    } else {
+      console.log("❌ Pending call requests container not found")
     }
-  } else {
-    console.log("❌ Pending call requests container not found")
   }
-  }
+
   disconnect() {
     console.log("📤 Unsubscribing from CallRequestsChannel")
     this.subscription?.unsubscribe()
