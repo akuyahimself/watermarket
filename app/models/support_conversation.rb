@@ -1,4 +1,3 @@
-# app/models/support_conversation.rb
 class SupportConversation < ApplicationRecord
   belongs_to :user
   has_many :support_messages, dependent: :destroy
@@ -6,6 +5,8 @@ class SupportConversation < ApplicationRecord
   scope :with_messages, -> { where.not(last_message_at: nil) }
   scope :active, -> { where("last_message_at > ?", 48.hours.ago) }
   scope :recent, -> { order(last_message_at: :desc) }
+
+  after_create :broadcast_new_conversation
 
   def last_message
     support_messages.order(:created_at).last
@@ -43,5 +44,21 @@ class SupportConversation < ApplicationRecord
 
   def self.cleanup_old_conversations
     where("last_message_at < ?", 48.hours.ago).destroy_all
+  end
+
+  private
+
+  def broadcast_new_conversation
+    ActionCable.server.broadcast(
+      "admin_support_conversations",
+      {
+        type: "new_conversation",
+        html: ApplicationController.render(
+          partial: "support_conversations/conversation_preview",
+          locals: { conversation: self, is_admin: true }
+        ),
+        conversation_id: id
+      }
+    )
   end
 end

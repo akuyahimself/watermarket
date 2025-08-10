@@ -26,7 +26,7 @@
       <% end %>
     </div>
     
-    <div class="flex-1 overflow-y-auto bg-gray-50" id="admin_conversations">
+    <div class="flex-1 overflow-y-auto bg-gray-50" id="admin_conversations" data-chat-interface-target="conversations">
       <%= turbo_frame_tag "conversations_list" do %>
         <% if current_user.admin? %>
           <% @conversations.each do |conversation| %>
@@ -110,4 +110,7 @@
       </div>
     <% end %>
   </div>
+  <% if current_user.admin? %>
+    <div data-controller="admin-conversations" data-admin-conversations-subscribe-url="/cable"></div>
+  <% end %>
 </div>

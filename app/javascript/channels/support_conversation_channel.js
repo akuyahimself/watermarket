@@ -68,7 +68,7 @@ export function subscribeToConversation(conversationId) {
       },
 
       handleUnreadUpdate(html, conversationId) {
-        console.log('� Bellamy Handling unread update for conversation', conversationId)
+        console.log('🔢 Handling unread update for conversation', conversationId)
         const unreadElement = document.getElementById(`unread_count_${conversationId}`)
         if (unreadElement) {
           unreadElement.innerHTML = html
@@ -81,7 +81,7 @@ export function subscribeToConversation(conversationId) {
       handlePreviewUpdate(html, conversationId) {
         console.log('🖼️ Handling preview update for conversation', conversationId)
         const previewElement = document.getElementById(`conversation_${conversationId}_preview`)
-        const conversationsList = document.getElementById('admin_conversations') // Match ID from view
+        const conversationsList = document.getElementById('admin_conversations')
         if (previewElement) {
           previewElement.outerHTML = html
           console.log('✅ Conversation preview updated')
@@ -121,4 +121,58 @@ export function unsubscribeFromConversation(conversationId) {
     delete supportConversationChannels[conversationId]
     console.log(`📤 Unsubscribed from conversation ${conversationId}`)
   }
+}
+
+export function subscribeToAdminConversations() {
+  console.log('Attempting to subscribe to admin conversations')
+  
+  if (supportConversationChannels['admin']) {
+    console.log('Already subscribed to admin conversations')
+    return supportConversationChannels['admin']
+  }
+
+  const subscription = consumer.subscriptions.create(
+    { channel: "AdminSupportConversationsChannel" },
+    {
+      initialized() {
+        console.log('🛠️ Initializing admin conversations subscription')
+      },
+
+      connected() {
+        console.log('✅ Connected to admin conversations')
+      },
+
+      disconnected() {
+        console.log('❌ Disconnected from admin conversations')
+      },
+
+      rejected() {
+        console.log('🚫 Admin conversations subscription rejected')
+      },
+
+      received(data) {
+        console.log('📩 Received admin conversation data:', data)
+        
+        if (data.type === 'new_conversation') {
+          console.log(`🆕 Handling new conversation ${data.conversation_id}`)
+          const conversationsList = document.getElementById('admin_conversations')
+          if (conversationsList) {
+            const existingPreview = document.getElementById(`conversation_${data.conversation_id}_preview`)
+            if (!existingPreview) {
+              conversationsList.insertAdjacentHTML('afterbegin', data.html)
+              console.log('✅ New conversation preview appended')
+            } else {
+              console.log('⚠️ Conversation preview already exists')
+            }
+          } else {
+            console.log('❌ Conversations list not found')
+          }
+        }
+      }
+    }
+  )
+
+  supportConversationChannels['admin'] = subscription
+  console.log('📌 Stored admin conversations subscription')
+  return subscription
 }
