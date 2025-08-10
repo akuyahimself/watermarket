@@ -86,9 +86,11 @@
 
       <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 animate-[fade-in-up_0.5s_ease-out_0.7s]">
         <div class="flex justify-center items-center gap-6 w-full">
-          <%= link_to "Edit", edit_order_path(@order), class: "flex-1 px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm text-center" %>
-          <%= link_to "Cancel", @order, method: :delete, data: { turbo_confirm: "Are you sure?", turbo_method: :delete }, class: "flex-1 px-8 py-3 bg-red-600 text-white font-semibold text-lg rounded-lg hover:bg-red-500 transition-colors duration-200 transform hover:scale-105 shadow-sm text-center" %>
-          <%= link_to "Back to orders", orders_path, class: "flex-1 px-8 py-3 bg-gray-100 text-gray-700 font-semibold text-lg rounded-lg hover:bg-gray-200 transition-colors duration-200 transform hover:scale-105 shadow-sm text-center" %>
+          <% if current_user&.admin? %>
+            <%= link_to "Edit", edit_order_path(@order), class: "flex-1 px-8 py-3 bg-green-600 text-white font-semibold text-lg rounded-lg hover:bg-green-700 transition-colors duration-200 transform hover:scale-105 shadow-sm text-center" %>
+            <%= link_to "Cancel", @order, method: :delete, data: { turbo_confirm: "Are you sure?", turbo_method: :delete }, class: "flex-1 px-8 py-3 bg-red-600 text-white font-semibold text-lg rounded-lg hover:bg-red-500 transition-colors duration-200 transform hover:scale-105 shadow-sm text-center" %>
+          <% end %>
+          <%= link_to "Back to orders", orders_path, class: "#{current_user&.admin? ? 'flex-1' : 'w-full'} px-8 py-3 bg-gray-100 text-gray-700 font-semibold text-lg rounded-lg hover:bg-gray-200 transition-colors duration-200 transform hover:scale-105 shadow-sm text-center" %>
         </div>
       </div>
     </div>
