@@ -1,6 +1,6 @@
 <!-- app/views/shared/_phone_modal.html.erb -->
 <% logger.info "📞 Rendering phone_modal, call_success_message: #{local_assigns[:call_success_message].inspect}, flash[:call_success]: #{flash[:call_success].inspect}" %>
-<div id="phone_modal" class="phone-modal-backdrop show" 
+<div id="phone_modal" class="phone-modal-backdrop hidden" 
      data-phone-target="modal" 
      data-action="click->phone#closeOnOutsideClick">
   <div class="phone-modal-content" 
