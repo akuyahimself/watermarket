@@ -36,7 +36,7 @@ class LineItemsController < ApplicationController
             turbo_stream.replace("cart_button",
               partial: "shared/cart_button",
               locals: { cart: @cart }),
-            turbo_stream.replace("cart_#{@cart.id}",
+            turbo_stream.replace("cart_#{@cart.reload.id}",
               partial: "carts/cart",
               locals: { cart: @cart, notice: "Product added to cart successfully." })
           ]
