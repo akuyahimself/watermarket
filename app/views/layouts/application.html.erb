@@ -29,7 +29,7 @@
         <div class="flex items-center space-x-4">
           <%= image_tag "logo.png", class: "h-10" %>
           <% if user_signed_in? %>
-            <%= link_to current_user.name, edit_user_registration_path, class: "text-xl text-green-600 font-bold underline hover:text-green-700 transition duration-200" %>
+            <%= render "shared/user_dropdown" %>
           <% else %>
             <%= link_to "Log In", new_user_session_path, class: "px-4 py-2 gradient-button text-white font-semibold rounded-lg shadow-md hover:scale-105 transition duration-200" %>
           <% end %>
@@ -43,6 +43,10 @@
           <li><%= link_to "Home", root_path, class: "hover:font-bold" %></li>
           <li><%= link_to "About Us", about_path, class: "hover:font-bold" %></li>
           <li><%= link_to "Contacts", contacts_path, class: "hover:font-bold" %></li>
+          <% if user_signed_in? %>
+            <li><%= link_to "Orders", orders_path, class: "hover:font-bold" %></li>
+            <li><%= link_to "Support Chat", support_conversations_path, class: "hover:font-bold" %></li>
+          <% end %>
           <li class="text-sm text-gray-500">Watermarket by Aku, all rights are reserved.</li>
         </ul>
       </div>
