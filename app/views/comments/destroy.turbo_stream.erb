@@ -1,0 +1,7 @@
+<%= turbo_stream.remove "comment_#{@comment.id}" %>
+<%= turbo_stream.replace "notice" do %>
+  <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block animate-fade-in" id="notice">Comment deleted successfully.</p>
+<% end %>
+<%= turbo_stream.replace "alert" do %>
+  <!-- Clear alert -->
+<% end %>

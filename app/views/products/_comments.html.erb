@@ -1,0 +1,28 @@
+<!-- app/views/products/_comments.html.erb -->
+<% if comments.any? %>
+  <div class="space-y-4">
+    <% comments.each do |comment| %>
+      <div id="comment_<%= comment.id %>" class="bg-white border border-gray-200 rounded-xl p-4 animate-fade-in">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-sm font-semibold text-gray-900"><%= comment.user.name %></p>
+            <div class="flex mt-1">
+              <% (1..5).each do |i| %>
+                <svg class="w-5 h-5 <%= i <= comment.rating ? 'text-yellow-400' : 'text-gray-300' %>" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                </svg>
+              <% end %>
+            </div>
+          </div>
+          <% if user_signed_in? && comment.user == current_user %>
+            <%= link_to "Delete", product_comment_path(product, comment), data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete this comment?" }, class: "text-red-600 hover:text-red-700 text-sm font-medium hover:underline" %>
+          <% end %>
+        </div>
+        <p class="text-gray-700 text-sm mt-2"><%= simple_format(comment.text) %></p>
+        <p class="text-xs text-gray-500 mt-1"><%= time_ago_in_words(comment.created_at) %> ago</p>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <p class="text-center text-gray-500 text-sm">No comments yet. Be the first to share your thoughts!</p>
+<% end %>

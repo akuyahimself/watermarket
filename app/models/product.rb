@@ -1,5 +1,7 @@
 class Product < ApplicationRecord
   has_many :line_items
+  has_many :comments, dependent: :destroy
+
   before_destroy :ensure_not_referenced_by_any_line_item
 
   validates :title, :description, :image_url, presence: true
@@ -12,7 +14,6 @@ class Product < ApplicationRecord
 
   private
 
-  # Ensure there are no referencing line items
   def ensure_not_referenced_by_any_line_item
     unless line_items.empty?
       errors.add(:base, "There are still some line items present")

@@ -21,6 +21,7 @@ Rails.application.routes.draw do
     member do
       get :button
     end
+    resources :comments, only: [ :create, :destroy ]
   end
 
   resources :support_conversations, only: [ :index, :show ] do
