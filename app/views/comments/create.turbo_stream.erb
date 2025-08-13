@@ -1,28 +1,125 @@
-<!-- app/views/comments/create.turbo_stream.erb -->
-<%= turbo_stream.prepend "comments" do %>
-  <div id="comment_<%= @comment.id %>" class="bg-white border border-gray-200 rounded-xl p-4 animate-fade-in">
-    <div class="flex justify-between items-start">
-      <div>
-        <p class="text-sm font-semibold text-gray-900"><%= @comment.user.name %></p>
-        <div class="flex mt-1">
-          <% (1..5).each do |i| %>
-            <svg class="w-5 h-5 <%= i <= @comment.rating ? 'text-yellow-400' : 'text-gray-300' %>" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-            </svg>
-          <% end %>
-        </div>
-      </div>
-      <% if user_signed_in? && @comment.user == current_user %>
-        <%= link_to "Delete", product_comment_path(@product, @comment), data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete this comment?" }, class: "text-red-600 hover:text-red-700 text-sm font-medium hover:underline" %>
+<% if @comment.errors.any? %>
+  <%= turbo_stream.replace "comments" do %>
+    <div class="mt-8 max-w-2xl mx-auto">
+      <%= turbo_frame_tag "comments" do %>
+        <% if @product.comments.any? %>
+          <div class="space-y-4" id="comments-list">
+            <% @product.comments.order(created_at: :desc).each do |comment| %>
+              <div id="comment_<%= comment.id %>" class="bg-white border border-gray-200 rounded-xl p-6 animate-fade-in shadow-sm hover:shadow-md transition-shadow duration-200">
+                <div class="flex items-start space-x-4">
+                  <div class="h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0 shadow-md">
+                    <span class="text-sm font-semibold text-white"><%= comment.user.name.first.upcase %></span>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="text-sm font-semibold text-gray-900"><%= comment.user.name %></p>
+                        <div class="flex items-center mt-1 space-x-1">
+                          <% (1..5).each do |i| %>
+                            <svg class="w-4 h-4 <%= i <= comment.rating ? 'text-yellow-400 scale-110' : 'text-gray-300' %> drop-shadow-sm" fill="currentColor" viewBox="0 0 24 24" style="filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));">
+                              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" stroke-width="0.5" stroke-linejoin="round"/>
+                            </svg>
+                          <% end %>
+                          <span class="text-xs text-gray-500 ml-2"><%= time_ago_in_words(comment.created_at) %> ago</span>
+                        </div>
+                      </div>
+                      <% if user_signed_in? && comment.user == current_user %>
+                        <%= link_to "Delete", product_comment_path(@product, comment), data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete this comment?" }, class: "text-red-600 hover:text-red-700 text-sm font-medium hover:underline flex-shrink-0" %>
+                      <% end %>
+                    </div>
+                    <p class="text-gray-700 text-sm mt-3 leading-relaxed"><%= simple_format(comment.text) %></p>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-center text-gray-500 text-sm" id="no-comments-message">No comments yet. Be the first to share your thoughts!</p>
+        <% end %>
       <% end %>
     </div>
-    <p class="text-gray-700 text-sm mt-2"><%= simple_format(@comment.text) %></p>
-    <p class="text-xs text-gray-500 mt-1"><%= time_ago_in_words(@comment.created_at) %> ago</p>
-  </div>
-<% end %>
-<%= turbo_stream.replace "notice" do %>
-  <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block animate-fade-in" id="notice">Comment added successfully.</p>
-<% end %>
-<%= turbo_stream.replace "alert" do %>
-  <!-- Clear alert -->
+  <% end %>
+  <%= turbo_stream.replace "alert" do %>
+    <div class="bg-red-50 border-l-4 border-red-400 rounded-r-lg p-4 mb-6 animate-fade-in">
+      <div class="flex items-center">
+        <svg class="w-5 h-5 text-red-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+        </svg>
+        <p class="font-semibold text-red-800">Please fix the following errors:</p>
+      </div>
+      <ul class="list-disc list-inside mt-2 text-red-700">
+        <% @comment.errors.full_messages.each do |message| %>
+          <li class="text-sm"><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <%= turbo_stream.replace "notice" do %>
+    <!-- Clear notice -->
+  <% end %>
+<% else %>
+  <%= turbo_stream.remove "no-comments-message" %>
+  <%= turbo_stream.prepend "comments-list" do %>
+    <div id="comment_<%= @comment.id %>" class="bg-white border border-gray-200 rounded-xl p-6 animate-fade-in shadow-sm hover:shadow-md transition-shadow duration-200">
+      <div class="flex items-start space-x-4">
+        <div class="h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0 shadow-md">
+          <span class="text-sm font-semibold text-white"><%= @comment.user.name.first.upcase %></span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold text-gray-900"><%= @comment.user.name %></p>
+              <div class="flex items-center mt-1 space-x-1">
+                <% (1..5).each do |i| %>
+                  <svg class="w-4 h-4 <%= i <= @comment.rating ? 'text-yellow-400 scale-110' : 'text-gray-300' %> drop-shadow-sm" fill="currentColor" viewBox="0 0 24 24" style="filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" stroke-width="0.5" stroke-linejoin="round"/>
+                  </svg>
+                <% end %>
+                <span class="text-xs text-gray-500 ml-2"><%= time_ago_in_words(@comment.created_at) %> ago</span>
+              </div>
+            </div>
+            <% if user_signed_in? && @comment.user == current_user %>
+              <%= link_to "Delete", product_comment_path(@product, @comment), data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete this comment?" }, class: "text-red-600 hover:text-red-700 text-sm font-medium hover:underline flex-shrink-0" %>
+            <% end %>
+          </div>
+          <p class="text-gray-700 text-sm mt-3 leading-relaxed"><%= simple_format(@comment.text) %></p>
+        </div>
+      </div>
+    </div>
+  <% end %>
+  <%= turbo_stream.replace "notice" do %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block animate-fade-in" id="notice">Comment added successfully.</p>
+  <% end %>
+  <%= turbo_stream.replace "alert" do %>
+    <!-- Clear alert -->
+  <% end %>
+  <!-- reset the form after successful submission -->
+  <%= turbo_stream.update "product_show_#{@product.id}_form" do %>
+    <%= form_with model: [@product, Comment.new], url: product_comments_path(@product), method: :post, data: { turbo: "true", controller: "comment-form", turbo_frame: "comments" } do |f| %>
+      <div class="max-w-2xl mx-auto space-y-4">
+        <div>
+          <%= f.label :rating, "Rating", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+          <div class="flex space-x-1" data-comment-form-target="rating">
+            <% (1..5).each do |value| %>
+              <label class="cursor-pointer">
+                <%= f.radio_button :rating, value, class: "sr-only", data: { action: "change->comment-form#validateForm", rating: value } %>
+                <svg class="w-7 h-7 text-gray-300 transition-all duration-200 drop-shadow-sm hover:scale-110" fill="currentColor" viewBox="0 0 24 24" data-comment-form-target="star" data-rating="<%= value %>" data-action="mouseenter->comment-form#highlightStars mouseleave->comment-form#resetStars click->comment-form#selectRating">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" stroke-width="0.5" stroke-linejoin="round"/>
+                </svg>
+              </label>
+            <% end %>
+          </div>
+          <p class="text-sm text-red-500 mt-1 hidden" data-comment-form-target="ratingError">Please select a rating</p>
+        </div>
+        
+        <div>
+          <%= f.label :text, "Comment", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+          <%= f.text_area :text, maxlength: 300, rows: 4, class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-500 transition-all duration-200", placeholder: "Share your thoughts (max 300 characters)", data: { comment_form_target: "text", action: "input->comment-form#updateCharCount input->comment-form#validateForm" } %>
+          <p class="text-sm text-gray-500 mt-1" data-comment-form-target="charCount">0/300 characters</p>
+        </div>
+        
+        <%= f.submit "Post Comment", class: "w-full px-6 py-3 bg-gray-400 text-white font-semibold rounded-xl shadow-lg transition-all duration-200 cursor-not-allowed", disabled: true, data: { comment_form_target: "submitButton" } %>
+      </div>
+    <% end %>
+  <% end %>
 <% end %>

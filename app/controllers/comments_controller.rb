@@ -19,7 +19,7 @@ class CommentsController < ApplicationController
         end
         format.turbo_stream do
           flash.now[:alert] = "Failed to add comment: #{@comment.errors.full_messages.join(', ')}"
-          render turbo_stream: turbo_stream.replace("comments", partial: "products/comments", locals: { product: @product, comments: @product.comments.order(created_at: :desc), comment: @comment })
+          render turbo_stream: turbo_stream.replace("comments", template: "products/show", locals: { product: @product, comment: @comment })
         end
       end
     end
